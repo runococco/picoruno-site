@@ -231,24 +231,16 @@ svg{display:block;overflow:visible}
 .popup .pop-in{width:100%;min-width:0}
 .pop-card{position:relative;transform-origin:50% 50%;transform:translate(var(--fx,0px),var(--fy,28px)) scale(.2);opacity:0;transition:transform .45s var(--ease-pop),opacity .2s}
 .popup.open .pop-card,.popup.closing .pop-card{transform:none;opacity:1}
-.popup.closing .pu-back,.popup.closing .pu-frame{transition:transform .38s cubic-bezier(.5,0,.75,0)}
+.popup.closing .pop-stage .sky,.popup.closing .pop-stage .cover,.popup.closing .pop-stage .ly{position:absolute;left:0;right:0;bottom:var(--b,0);height:calc(100% - var(--b,0px));transform-origin:50% 100%;transform:translateZ(var(--z,0px)) rotateX(-88deg);transition:transform .7s var(--ease-pop) calc(.3s + var(--d,0s));filter:drop-shadow(0 8px 6px rgba(40,35,20,.3))}
+.pop-stage .ly.back{--z:28px}.pop-stage .ly.mid{--z:70px}.pop-stage .ly.front{--z:115px}
 .popup.closing .pop-title,.popup.closing .pop-sheet{transition-duration:.25s}
 
 /* 飛び出すカード：台紙 → うしろの紙 → 窓わく → 名札 の順に立ち上がる */
-.pu{position:relative;perspective:1100px;perspective-origin:50% 0;padding:34px 6% 0}
-.pu-world{position:relative;transform-style:preserve-3d;transform:rotateX(16deg)}
-.pu-base{position:absolute;left:-6%;right:-6%;top:100%;height:150px;border-radius:4px;transform-origin:50% 0;transform:rotateX(74deg);
-  background:var(--grain),var(--pc2);box-shadow:0 0 0 1px rgba(0,0,0,.04)}
-.pu-base::after{content:"";position:absolute;left:4%;right:4%;top:0;height:60%;background:linear-gradient(rgba(40,30,20,.28),transparent);border-radius:4px}
-.pu-back,.pu-frame{transform-origin:50% 100%;transform:rotateX(-90deg);transition:transform .6s var(--ease-pop)}
-.pu-back{position:absolute;left:1.5%;right:1.5%;top:-16px;bottom:0;border-radius:3px;background:var(--grain),var(--white);box-shadow:0 10px 18px -10px rgba(30,25,15,.5)}
-.pu-frame{position:relative;z-index:1;padding:14px 14px 0;border-radius:4px;background:var(--grain),var(--pc0);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.08),0 18px 24px -14px rgba(30,25,15,.55)}
-.pu-frame::before{content:"";position:absolute;inset:14px 14px 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 6px 10px rgba(0,0,0,.18);pointer-events:none;z-index:4}
-.popup.open .pu-back{transform:none;transition-delay:.18s}
-.popup.open .pu-frame{transform:none;transition-delay:.32s}
+.pu{position:relative;perspective:900px;perspective-origin:50% -70%;padding:30px 7% 0}
+.pu-world{position:relative;transform-style:preserve-3d}
+.pu-frame{position:relative;transform-style:preserve-3d}
 .popup.open .pop-title{transform:translate(-50%,0) rotate(-2deg);opacity:1;transition-delay:.5s}
-.pop-title{position:relative;left:50%;z-index:5;display:inline-block;margin:-22px 0 0;font-weight:900;font-size:clamp(1.05rem,2.6vw,1.35rem);padding:6px 22px 7px;border-radius:3px;
+.pop-title{position:relative;left:50%;z-index:5;display:inline-block;margin:clamp(70px,13vw,118px) 0 0;font-weight:900;font-size:clamp(1.05rem,2.6vw,1.35rem);padding:6px 22px 7px;border-radius:3px;
   background:var(--grain),var(--white);box-shadow:0 3px 0 #e3d9c6,0 12px 18px -8px rgba(30,25,15,.5);
   transform:translate(-50%,40px) rotate(-2deg) scaleY(.2);transform-origin:50% 100%;opacity:0;transition:transform .55s var(--ease-pop),opacity .2s}
 .pop-title small{display:block;font-size:.66rem;letter-spacing:.25em;color:var(--sage-dd);text-align:center;line-height:1.3}
@@ -256,13 +248,22 @@ svg{display:block;overflow:visible}
 .pop-sheet{margin-top:22px;padding:4px 16px 18px;border-radius:8px;background:var(--grain),var(--cream);box-shadow:var(--edge),var(--shadow-l);
   transform:translateY(30px);opacity:0;transition:transform .5s var(--ease-pop),opacity .3s}
 .popup.open .pop-sheet{transform:none;opacity:1;transition-delay:.55s}
-.pop-stage{position:relative;aspect-ratio:600/310;max-height:330px;margin-inline:auto;overflow:visible}
-.pop-stage .sky{position:absolute;inset:0 0 18px;background:var(--grain),linear-gradient(180deg,var(--sky1,#e7efe3),var(--sky2,#f4f1ea))}
+.pop-stage{position:relative;aspect-ratio:600/310;max-height:330px;margin-inline:auto;overflow:visible;transform-style:preserve-3d}
+/* いちばん奥に立つ空の紙 */
+.pop-stage .sky{position:absolute;inset:-6% 2% 0;border-radius:4px 4px 0 0;background:var(--grain),linear-gradient(180deg,var(--sky1,#e7efe3),var(--sky2,#f4f1ea));
+  border:5px solid #fbf8f2;border-bottom:0;box-shadow:inset 0 -26px 22px -18px rgba(40,30,20,.35),inset 0 0 0 1px #e9e1d1;transform-origin:50% 100%;transform:rotateX(-110deg);transition:transform .6s var(--ease-pop) .12s}
+.popup.open .pop-stage .sky{transform:none}.popup.open .pop-stage .cover{transform:translateZ(-3px)}
+/* うしろのページの表紙（色つきの厚紙） */
+.pop-stage .cover{position:absolute;inset:calc(-6% - 9px) calc(2% - 9px) 0;border-radius:6px 6px 0 0;background:var(--grain),var(--pc0,#cf968c);box-shadow:0 18px 30px 6px rgba(25,30,20,.45);
+  transform-origin:50% 100%;transform:translateZ(-3px) rotateX(-110deg);transition:transform .6s var(--ease-pop) .12s}
+/* 机に広がる台紙（ここから紙が立ち上がる） */
+.pop-stage .floor{position:absolute;left:2%;right:2%;top:100%;height:170px;border-radius:0 0 4px 4px;transform-origin:50% 0;transform:rotateX(90deg);
+  background:linear-gradient(180deg,rgba(40,30,20,.3),transparent 14%),var(--grain),#fbf8f2;border:5px solid #fbf8f2;border-top:0;outline:9px solid var(--pc0,#cf968c);box-shadow:inset 0 0 0 1px #e9e1d1}
 .pop-stage .ly{position:absolute;left:0;right:0;bottom:var(--b,0);height:calc(100% - var(--b,0px));transform-origin:50% 100%;filter:drop-shadow(0 6px 5px rgba(60,50,35,.22))}
 .pop-stage .ly svg{width:100%;height:100%}
-.popup.open .ly{animation:popUp .75s var(--ease-pop) both;animation-delay:calc(.45s + var(--d,0s))}
+.popup.open .pop-stage .ly{transform:translateZ(var(--z,0px))}
 @keyframes popUp{0%{transform:scaleY(0)}100%{transform:none}}
-.pop-stage .ground{position:absolute;left:-14px;right:-14px;bottom:-4px;height:26px;border-radius:3px;background:var(--grain),var(--g1,var(--sage-l));box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 6px rgba(60,50,35,.2)}
+.pop-stage .ground{display:none}
  .pop-stage .bob{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(3deg)}}
  .pop-stage .float{animation:floaty 5s ease-in-out infinite}
@@ -312,8 +313,8 @@ svg{display:block;overflow:visible}
 .pop-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:6px}
 .pop-foot p{flex-basis:100%;text-align:center;font-size:.88rem;color:var(--sub)}
 .pop-close{position:absolute;right:-6px;top:-4px;z-index:6;width:40px;height:40px;border-radius:50%;border:0;background:var(--grain),var(--white);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:900;cursor:pointer;box-shadow:var(--shadow-m)}
-@media (max-width:640px){.pop-foot .btn{padding:11px 16px;font-size:.88rem}.pop-sheet{padding:2px 10px 16px}.pu{padding-inline:4%}.pu-frame{padding:9px 9px 0}.pu-frame::before{inset:9px 9px 0}.pu-base{height:130px}.pop-stage{aspect-ratio:600/400}.pu{padding-top:44px}}
-@media (prefers-reduced-motion:reduce){.pop-card,.popup,.pu-back,.pu-frame,.pop-title,.pop-sheet{transition:none!important}}
+@media (max-width:640px){.pop-foot .btn{padding:11px 16px;font-size:.88rem}.pop-sheet{padding:2px 10px 16px}.pu{padding:44px 9% 0}.pop-stage{aspect-ratio:600/400}.pop-stage .floor{height:130px}.pop-stage .ly.back{--z:20px}.pop-stage .ly.mid{--z:50px}.pop-stage .ly.front{--z:82px}}
+@media (prefers-reduced-motion:reduce){.pop-card,.popup,.pop-stage .sky,.pop-stage .cover,.pop-stage .ly,.pop-title,.pop-sheet{transition:none!important}}
 /* ---------- ゲームいちらん ---------- */
 .games{width:min(1180px,calc(100% - 32px));margin:40px auto 0;scroll-margin-top:76px}
 .finder{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:920px;margin:0 auto 38px;padding:14px 16px;border-radius:8px;
@@ -648,8 +649,6 @@ svg{display:block;overflow:visible}
       <div class="pop-in"><div class="pop-card">
         <button class="pop-close" id="popClose" type="button" aria-label="とじる">×</button>
         <div class="pu" aria-hidden="true"><div class="pu-world">
-          <div class="pu-base"></div>
-          <div class="pu-back"></div>
           <div class="pu-frame"><div class="pop-stage" id="popStage"></div></div>
         </div></div>
         <p class="pop-title"><small id="popEn"></small><span id="popName"></span></p>
@@ -1132,7 +1131,7 @@ const POP = (()=>{
     stage.style.setProperty("--sky1",sc.sky[0]); stage.style.setProperty("--sky2",sc.sky[1]); stage.style.setProperty("--g1",P[sc.g][2]);
     const card0=pop.querySelector(".pop-card"); card0.style.setProperty("--pc0",P[sc.g][0]); card0.style.setProperty("--pc2",P[sc.g][2]);
     const ly=(cls,b,d,body)=>`<div class="ly ${cls}" style="--b:${b}px;--d:${d}s"><svg viewBox="0 0 600 240" preserveAspectRatio="xMidYMax meet">${body}</svg></div>`;
-    stage.innerHTML=`<div class="sky"></div>`+ly("back",22,.15,sc.b)+ly("mid",14,.3,sc.m)+ly("front",4,.45,sc.f)+`<div class="ground"></div>`;
+    stage.innerHTML=`<div class="floor"></div><div class="cover"></div><div class="sky"></div>`+ly("back",22,.15,sc.b)+ly("mid",14,.3,sc.m)+ly("front",4,.45,sc.f)+`<div class="ground"></div>`;
     const card=pop.querySelector(".pop-card");
     if(from){ const r=from.getBoundingClientRect(); card.style.setProperty("--fx",(r.left+r.width/2-innerWidth/2)+"px"); card.style.setProperty("--fy",(r.top+r.height/2-innerHeight/2)+"px"); }
     else { card.style.removeProperty("--fx"); card.style.removeProperty("--fy"); }
