@@ -231,13 +231,11 @@ svg{display:block;overflow:visible}
 .popup .pop-in{width:100%;min-width:0}
 .pop-card{position:relative;transform-origin:50% 50%;transform:translate(var(--fx,0px),var(--fy,28px)) scale(.2);opacity:0;transition:transform .45s var(--ease-pop),opacity .2s}
 .popup.open .pop-card,.popup.closing .pop-card{transform:none;opacity:1}
-.popup.closing .pop-stage .sky,.popup.closing .pop-stage .cover,.popup.closing .pop-stage .ly{position:absolute;left:0;right:0;bottom:var(--b,0);height:calc(100% - var(--b,0px));transform-origin:50% 100%;transform:translateZ(var(--z,0px)) rotateX(-88deg);transition:transform .7s var(--ease-pop) calc(.3s + var(--d,0s));filter:drop-shadow(0 8px 6px rgba(40,35,20,.3))}
-.pop-stage .ly.back{--z:28px}.pop-stage .ly.mid{--z:70px}.pop-stage .ly.front{--z:115px}
 .popup.closing .pop-title,.popup.closing .pop-sheet{transition-duration:.25s}
 
 /* 飛び出すカード：台紙 → うしろの紙 → 窓わく → 名札 の順に立ち上がる */
-.pu{position:relative;perspective:900px;perspective-origin:50% -70%;padding:30px 7% 0}
-.pu-world{position:relative;transform-style:preserve-3d}
+.pu{position:relative;perspective:1100px;perspective-origin:50% 20%;padding:40px 8% 0}
+.pu-world{position:relative;transform-style:preserve-3d;transform:rotateX(-30deg);transform-origin:50% 100%}
 .pu-frame{position:relative;transform-style:preserve-3d}
 .popup.open .pop-title{transform:translate(-50%,0) rotate(-2deg);opacity:1;transition-delay:.5s}
 .pop-title{position:relative;left:50%;z-index:5;display:inline-block;margin:clamp(70px,13vw,118px) 0 0;font-weight:900;font-size:clamp(1.05rem,2.6vw,1.35rem);padding:6px 22px 7px;border-radius:3px;
@@ -245,25 +243,30 @@ svg{display:block;overflow:visible}
   transform:translate(-50%,40px) rotate(-2deg) scaleY(.2);transform-origin:50% 100%;opacity:0;transition:transform .55s var(--ease-pop),opacity .2s}
 .pop-title small{display:block;font-size:.66rem;letter-spacing:.25em;color:var(--sage-dd);text-align:center;line-height:1.3}
 /* 下の紙：その場所のゲーム */
-.pop-sheet{margin-top:22px;padding:4px 16px 18px;border-radius:8px;background:var(--grain),var(--cream);box-shadow:var(--edge),var(--shadow-l);
+.pop-sheet{margin-top:clamp(34px,6vw,70px);padding:4px 16px 18px;border-radius:8px;background:var(--grain),var(--cream);box-shadow:var(--edge),var(--shadow-l);
   transform:translateY(30px);opacity:0;transition:transform .5s var(--ease-pop),opacity .3s}
 .popup.open .pop-sheet{transform:none;opacity:1;transition-delay:.55s}
-.pop-stage{position:relative;aspect-ratio:600/310;max-height:330px;margin-inline:auto;overflow:visible;transform-style:preserve-3d}
-/* いちばん奥に立つ空の紙 */
-.pop-stage .sky{position:absolute;inset:-6% 2% 0;border-radius:4px 4px 0 0;background:var(--grain),linear-gradient(180deg,var(--sky1,#e7efe3),var(--sky2,#f4f1ea));
-  border:5px solid #fbf8f2;border-bottom:0;box-shadow:inset 0 -26px 22px -18px rgba(40,30,20,.35),inset 0 0 0 1px #e9e1d1;transform-origin:50% 100%;transform:rotateX(-110deg);transition:transform .6s var(--ease-pop) .12s}
-.popup.open .pop-stage .sky{transform:none}.popup.open .pop-stage .cover{transform:translateZ(-3px)}
-/* うしろのページの表紙（色つきの厚紙） */
-.pop-stage .cover{position:absolute;inset:calc(-6% - 9px) calc(2% - 9px) 0;border-radius:6px 6px 0 0;background:var(--grain),var(--pc0,#cf968c);box-shadow:0 18px 30px 6px rgba(25,30,20,.45);
-  transform-origin:50% 100%;transform:translateZ(-3px) rotateX(-110deg);transition:transform .6s var(--ease-pop) .12s}
-/* 机に広がる台紙（ここから紙が立ち上がる） */
-.pop-stage .floor{position:absolute;left:2%;right:2%;top:100%;height:170px;border-radius:0 0 4px 4px;transform-origin:50% 0;transform:rotateX(90deg);
-  background:linear-gradient(180deg,rgba(40,30,20,.3),transparent 14%),var(--grain),#fbf8f2;border:5px solid #fbf8f2;border-top:0;outline:9px solid var(--pc0,#cf968c);box-shadow:inset 0 0 0 1px #e9e1d1}
-.pop-stage .ly{position:absolute;left:0;right:0;bottom:var(--b,0);height:calc(100% - var(--b,0px));transform-origin:50% 100%;filter:drop-shadow(0 6px 5px rgba(60,50,35,.22))}
-.pop-stage .ly svg{width:100%;height:100%}
-.popup.open .pop-stage .ly{transform:translateZ(var(--z,0px))}
-@keyframes popUp{0%{transform:scaleY(0)}100%{transform:none}}
-.pop-stage .ground{display:none}
+/* ===== 飛び出す絵本（180度型）=====
+   本を180度ひらくと、ページにのりづけされた紙が立ち上がる。
+   どの紙も「平行折り」：のどと平行な折り目で、手前のページと奥のページの両方につながっていて、
+   ひらく角度 φ だけで形がきまる（JS の bookPose）。閉じると全部ぺたんこに重なる。 */
+.pop-stage{position:relative;aspect-ratio:600/300;max-height:320px;margin-inline:auto;transform-style:preserve-3d}
+.pop-stage .pp{position:absolute;bottom:0;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+.pop-stage .page{left:-5%;right:-5%}
+.pop-stage .page i{position:absolute;inset:0;backface-visibility:hidden;border-radius:3px}
+.pop-stage .page .in{background:var(--grain),#fbf8f2;box-shadow:inset 0 0 0 1px #e9e1d1}
+.pop-stage .page.front .in{transform:rotateX(180deg);background:linear-gradient(0deg,rgba(60,45,30,.22),transparent 12%),var(--grain),#fbf8f2}
+.pop-stage .page.back .in{background:linear-gradient(0deg,rgba(60,45,30,.2),transparent 10%),radial-gradient(circle at 50% 100%,transparent 0 30%,rgba(255,255,255,.35) 31% 34%,transparent 35%),var(--grain),linear-gradient(0deg,var(--sky2,#f4f1ea),var(--sky1,#e7efe3) 85%);box-shadow:inset 0 0 0 8px #fbf8f2}
+.pop-stage .page .out{background:var(--grain),var(--pc0,#cf968c)}
+/* 表紙：ページより少し大きい色の厚紙（ページのすぐうしろ） */
+.pop-stage .page .rim{inset:-2px -10px -10px;transform:translateZ(-1.5px);background:var(--grain),var(--pc0,#cf968c);border-radius:5px;backface-visibility:visible;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.pop-stage .page .out{inset:-2px -10px -10px;border-radius:5px;transform:translateZ(-1.6px) rotateX(180deg)}
+.pop-stage .page.front .rim{transform:translateZ(1.5px)}
+.pop-stage .ly{left:0;right:0;filter:drop-shadow(0 6px 5px rgba(50,40,25,.28))}
+.pop-stage .ly svg{display:block;width:100%;height:100%}
+.pop-stage .ly.sky{left:3%;right:3%;border-radius:8px 8px 0 0;background:var(--grain),linear-gradient(180deg,var(--sky1,#e7efe3),var(--sky2,#f4f1ea));box-shadow:inset 0 0 0 4px #fbf8f2;filter:drop-shadow(0 6px 8px rgba(50,40,25,.3))}
+.pop-stage .tab{background:var(--grain),#f4eee2;box-shadow:inset 0 0 0 1px rgba(120,100,70,.18)}
+.pop-stage text{font-family:var(--font)}
  .pop-stage .bob{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(3deg)}}
  .pop-stage .float{animation:floaty 5s ease-in-out infinite}
@@ -313,8 +316,8 @@ svg{display:block;overflow:visible}
 .pop-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:6px}
 .pop-foot p{flex-basis:100%;text-align:center;font-size:.88rem;color:var(--sub)}
 .pop-close{position:absolute;right:-6px;top:-4px;z-index:6;width:40px;height:40px;border-radius:50%;border:0;background:var(--grain),var(--white);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:900;cursor:pointer;box-shadow:var(--shadow-m)}
-@media (max-width:640px){.pop-foot .btn{padding:11px 16px;font-size:.88rem}.pop-sheet{padding:2px 10px 16px}.pu{padding:44px 9% 0}.pop-stage{aspect-ratio:600/400}.pop-stage .floor{height:130px}.pop-stage .ly.back{--z:20px}.pop-stage .ly.mid{--z:50px}.pop-stage .ly.front{--z:82px}}
-@media (prefers-reduced-motion:reduce){.pop-card,.popup,.pop-stage .sky,.pop-stage .cover,.pop-stage .ly,.pop-title,.pop-sheet{transition:none!important}}
+@media (max-width:640px){.pop-foot .btn{padding:11px 16px;font-size:.88rem}.pop-sheet{padding:2px 10px 16px}.pu{padding:30px 10% 0}.pop-stage{aspect-ratio:600/380}.pop-stage .page{left:-1%;right:-1%}.pu{padding:56px 9% 0}}
+@media (prefers-reduced-motion:reduce){.pop-card,.popup,.pop-title,.pop-sheet{transition:none!important}}
 /* ---------- ゲームいちらん ---------- */
 .games{width:min(1180px,calc(100% - 32px));margin:40px auto 0;scroll-margin-top:76px}
 .finder{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:920px;margin:0 auto 38px;padding:14px 16px;border-radius:8px;
@@ -1119,6 +1122,47 @@ const POP = (()=>{
       `<g>${strip(sc.b)}</g><g transform="translate(0 8)">${strip(sc.m)}</g><g transform="translate(0 18)">${strip(sc.f)}</g>`+
       `<rect x="20" y="238" width="560" height="20" rx="10" fill="${P[sc.g][2]}"/></svg>`;
   }
+  /* ---- 飛び出す絵本のしかけ ----
+     のど（ページの折り目）を原点に、y=上、z=手前。手前のページは机に置いたまま、奥のページが角度 φ でひらく。
+     しかけ1枚 = 平行折りの箱：手前のページの a の位置に立つ「前の板」（絵）、上の「天板」（のどの真上で山折り）、
+     奥のページの a の位置にのりづけされた「うしろの板」。前の板とうしろの板はいつも φ/2 の向き（2ページの二等分線）に
+     平行なので、φ=180 でまっすぐ立ち、φ=0 で手前にぺたんと倒れて閉じられる。 */
+  let BOOK={phi:0,parts:[],raf:0}; const OPEN=160;
+  function buildBook(sc){
+    const svg=b=>`<svg viewBox="0 0 600 240" preserveAspectRatio="xMidYMax meet">${b}</svg>`;
+    const PIECES=[ {cls:"sky",a:.03,hs:.42,body:""}, {cls:"back",a:.11,hs:.12,body:sc.b}, {cls:"mid",a:.19,hs:.09,body:sc.m}, {cls:"front",a:.27,hs:.06,body:sc.f} ];
+    let h=`<div class="pp page front" data-k="pageF"><i class="rim"></i><i class="in"></i></div><div class="pp page back" data-k="pageB"><i class="rim"></i><i class="in"></i><i class="out"></i></div>`;
+    PIECES.forEach((p,i)=>{
+      ["tf","tb","rb"].forEach(k=>["4%","88%"].forEach(x=>{ h+=`<div class="pp tab" data-k="${k}" data-i="${i}" style="left:${x};width:8%"></div>`; }));
+      h+=`<div class="pp ly ${p.cls}" data-k="rf" data-i="${i}">${p.body?svg(p.body):""}</div>`;
+    });
+    stage.innerHTML=h;
+    BOOK.pieces=PIECES; BOOK.parts=[...stage.querySelectorAll(".pp")];
+    poseBook(BOOK.phi=0);
+  }
+  function poseBook(phi){
+    const H=stage.clientHeight||240, D=H*.95, f=phi*Math.PI/180, h2=f/2;
+    const n=[Math.sin(h2),Math.cos(h2)], dB=[Math.sin(f),Math.cos(f)];
+    const place=(el,P,u,len)=>{ el.style.height=len+"px"; el.style.transform=`translate3d(0,${(-P[0]).toFixed(2)}px,${P[1].toFixed(2)}px) rotateX(${(-Math.atan2(u[1],u[0])).toFixed(4)}rad)`; };
+    BOOK.parts.forEach(el=>{
+      const k=el.dataset.k;
+      if(k==="pageF") return place(el,[0,0],[0,1],D);
+      if(k==="pageB") return place(el,[0,0],dB,D);
+      const p=BOOK.pieces[+el.dataset.i], a=p.a*D, hs=p.hs*H;
+      const F=[0,a], R=[hs*n[0],a+hs*n[1]], M=[hs*n[0],hs*n[1]], B=[a*dB[0],a*dB[1]];
+      if(k==="rf") return place(el,F,n,p.cls==="sky"?H*.5:H);
+      if(k==="tf") return place(el,R,[0,-1],a);
+      if(k==="tb") return place(el,M,dB,a);
+      if(k==="rb") return place(el,B,n,hs);
+    });
+  }
+  function turnBook(to,ms,delay){
+    cancelAnimationFrame(BOOK.raf); const from=BOOK.phi; let t0=0;
+    if(!ms){ poseBook(BOOK.phi=to); return; }
+    const ease=to>from?(t=>1-Math.pow(1-t,3)):(t=>t*t*t);
+    const step=ts=>{ if(!t0) t0=ts+delay; const t=Math.max(0,Math.min(1,(ts-t0)/ms)); BOOK.phi=from+(to-from)*ease(t); poseBook(Math.max(.5,BOOK.phi)); if(t<1) BOOK.raf=requestAnimationFrame(step); };
+    BOOK.raf=requestAnimationFrame(step);
+  }
   function show(g,n,from){
     const sc=SCENES[g]||SCENES[""], label=g?GENRES[g].label:"ぜんぶ";
     document.getElementById("popEn").textContent=sc.en;
@@ -1130,19 +1174,19 @@ const POP = (()=>{
     document.getElementById("popGo").textContent=`いちらんで見る（${n}こ）↓`;
     stage.style.setProperty("--sky1",sc.sky[0]); stage.style.setProperty("--sky2",sc.sky[1]); stage.style.setProperty("--g1",P[sc.g][2]);
     const card0=pop.querySelector(".pop-card"); card0.style.setProperty("--pc0",P[sc.g][0]); card0.style.setProperty("--pc2",P[sc.g][2]);
-    const ly=(cls,b,d,body)=>`<div class="ly ${cls}" style="--b:${b}px;--d:${d}s"><svg viewBox="0 0 600 240" preserveAspectRatio="xMidYMax meet">${body}</svg></div>`;
-    stage.innerHTML=`<div class="floor"></div><div class="cover"></div><div class="sky"></div>`+ly("back",22,.15,sc.b)+ly("mid",14,.3,sc.m)+ly("front",4,.45,sc.f)+`<div class="ground"></div>`;
+    buildBook(sc);
     const card=pop.querySelector(".pop-card");
     if(from){ const r=from.getBoundingClientRect(); card.style.setProperty("--fx",(r.left+r.width/2-innerWidth/2)+"px"); card.style.setProperty("--fy",(r.top+r.height/2-innerHeight/2)+"px"); }
     else { card.style.removeProperty("--fx"); card.style.removeProperty("--fy"); }
     pop.classList.remove("open","closing"); clearTimeout(hide.t); void pop.offsetWidth;
     pop.classList.add("open"); pop.setAttribute("aria-hidden","false"); open=true;
+    turnBook(OPEN, RM?0:1300, 160);
     document.documentElement.style.overflow="hidden";
     if(matchMedia("(hover:hover)").matches) setTimeout(()=>document.getElementById("popGo").focus({preventScroll:true}),RM?0:400);
   }
   function hide(){ if(!open) return; open=false;
     /* 閉じるときは、立ち上がった紙をパタンとたたんでから消す */
-    if(!RM){ pop.classList.add("closing"); clearTimeout(hide.t); hide.t=setTimeout(()=>pop.classList.remove("closing"),400); }
+    if(!RM){ pop.classList.add("closing"); clearTimeout(hide.t); turnBook(0,420,0); hide.t=setTimeout(()=>pop.classList.remove("closing"),440); }
     pop.classList.remove("open"); pop.setAttribute("aria-hidden","true"); document.documentElement.style.overflow=""; }
   pop.addEventListener("click",e=>{ if(e.target===pop) hide(); });
   document.getElementById("popClose").addEventListener("click",hide);
