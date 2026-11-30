@@ -1247,7 +1247,7 @@ const mapSvg=document.getElementById("map");
 const jit=(i,k)=>Math.sin(i*12.9898+k*78.233)*43758.5453%1;
 function layoutMap(){
   const W=board.clientWidth, sp=W<640, cols=sp?2:W<900?4:5, n=tiles.length, rows=Math.ceil(n/cols);
-  const padX=sp?W*.27:W*.1, top=sp?140:156, rowH=sp?118:158;
+  const padX=sp?W*.27:W*.1, top=sp?150:170, rowH=sp?140:200;
   /* 道しるべの位置：へび行をもとに、遊園地の地図らしく 上下左右に ずらして置く（きっちり揃えない） */
   const colW=(W-2*padX)/(cols-1);
   const OY=sp?[0,26,-8,22,-12,28,-6,24,-10,20]:[14,-30,24,-26,12,34,-20,30,-28,10];
@@ -1294,9 +1294,60 @@ function drawMap(A,rows,cols,padX,top,rowH){
     const jx=x+jit(x,y)*14, jy=y+jit(y,x)*10;
     if(Math.abs(jit(x*.7,y*.3))<.42) continue;
     if(jy<(sp?62:70) && Math.abs(jx-W/2)<(sp?120:190)) continue;
-    if(near(jx,jy,sp?26:32) || nearSpot(jx,jy)) continue;
+    if(near(jx,jy,sp?26:32) || nearSpot(jx,jy) || A.some(a=>Math.hypot((a[0]-jx)/(sp?.72:1),(a[1]-jy)/(sp?.78:1)*1.4)<150)) continue;
     deco.push(k%7===3?balloon(jx,jy,k):tree(jx,jy,k)); k++;
   }
+  /* エリアごとのテーマの飾り（遊園地の地図のように、場所のまわりにその世界の小物を置く） */
+  const ST='stroke="#fbf8f2" stroke-width="1.6" stroke-linejoin="round"';
+  const PR={
+    cube:(c)=>`<polygon points="-10,-17 0,-22 10,-17 0,-12" fill="${c[2]}" ${ST}/><polygon points="-10,-17 0,-12 0,0 -10,-5" fill="${c[0]}" ${ST}/><polygon points="0,-12 10,-17 10,-5 0,0" fill="${c[1]}" ${ST}/>`,
+    star:(c)=>`<line x1="0" y1="0" x2="0" y2="-10" stroke="#b89c70" stroke-width="2"/><polygon points="0,-30 3.5,-22 12,-21.5 5.5,-16 7.5,-8 0,-12.5 -7.5,-8 -5.5,-16 -12,-21.5 -3.5,-22" fill="${c[0]}" ${ST}/>`,
+    cloud:()=>`<path d="M-17 0 a7 7 0 0 1 3 -12 a9 9 0 0 1 17 -4 a7.5 7.5 0 0 1 13 10 a4 4 0 0 1 1 6 z" fill="#fbf8f2" stroke="#e3dccd" stroke-width="1.4"/>`,
+    cup:(c)=>`<ellipse cy="-1" rx="14" ry="3.5" fill="#fbf8f2" stroke="#e3dccd" stroke-width="1.2"/><path d="M-9 -15 h17 v5 a8.5 8.5 0 0 1 -17 0 z" fill="${c[0]}" ${ST}/><path d="M8 -13 a4.5 4.5 0 0 1 0 9" fill="none" stroke="${c[1]}" stroke-width="2.6"/>`,
+    pot:(c)=>`<ellipse cy="-10" rx="12" ry="10" fill="${c[0]}" ${ST}/><path d="M11 -12 l9 -7 l-2 6 z" fill="${c[1]}" ${ST}/><path d="M-12 -14 a6 6 0 0 0 0 9" fill="none" stroke="${c[1]}" stroke-width="2.6"/><ellipse cy="-19.5" rx="6" ry="2.5" fill="${c[2]}" ${ST}/><circle cy="-23" r="2" fill="${c[1]}"/>`,
+    hump:(c)=>`<path d="M-26 0 V-8 M-13 0 V-21 M0 0 V-25 M13 0 V-21 M26 0 V-8" stroke="#c9b48e" stroke-width="2"/><path d="M-30 -4 C-18 -36 18 -36 30 -4" fill="none" stroke="${c[1]}" stroke-width="5" stroke-linecap="round"/><path d="M-30 -4 C-18 -36 18 -36 30 -4" fill="none" stroke="#fbf8f2" stroke-width="1.4" stroke-dasharray="3 4"/>`,
+    flag:(c)=>`<line x1="0" y1="0" x2="0" y2="-30" stroke="#b89c70" stroke-width="2.2"/><polygon points="1,-30 18,-25 1,-20" fill="${c[0]}" ${ST}/>`,
+    booth:(c)=>`<rect x="-11" y="-16" width="22" height="16" fill="#fbf8f2" stroke="#e3dccd" stroke-width="1.2"/><rect x="-5" y="-11" width="10" height="7" fill="${c[1]}"/><path d="M-14 -16 h28 l-3 -8 h-22 z" fill="${c[0]}" ${ST}/>`,
+    balloons:(c)=>`<path d="M0 0 q-3 -10 -7 -18 M0 0 q2 -12 2 -22 M0 0 q4 -9 8 -16" fill="none" stroke="#9a876d" stroke-width="1"/><ellipse cx="-7" cy="-24" rx="6.5" ry="8" fill="#e5b4ab" ${ST}/><ellipse cx="8" cy="-22" rx="6.5" ry="8" fill="#a9bfcf" ${ST}/><ellipse cx="2" cy="-30" rx="6.5" ry="8" fill="#f0db93" ${ST}/>`,
+    bulb:(c)=>`<rect x="-5" y="-9" width="10" height="9" rx="2" fill="#c9b48e" ${ST}/><circle cy="-18" r="10" fill="#f6e6ad" ${ST}/><path d="M-3 -12 v-5 l3 -3 l3 3 v5" fill="none" stroke="#d8bd66" stroke-width="1.5"/>`,
+    scissors:(c)=>`<g transform="rotate(-20)"><path d="M-2 -10 L-6 -32 M2 -10 L6 -32" stroke="#c7ccd2" stroke-width="3.4" stroke-linecap="round"/><circle cx="-6" cy="-5" r="5" fill="none" stroke="${c[0]}" stroke-width="3"/><circle cx="6" cy="-5" r="5" fill="none" stroke="${c[0]}" stroke-width="3"/></g>`,
+    pencil:(c)=>`<g transform="rotate(28)"><rect x="-4" y="-30" width="8" height="24" fill="${c[0]}" ${ST}/><polygon points="-4,-6 4,-6 0,3" fill="#f2ebdd" ${ST}/><rect x="-4" y="-33" width="8" height="4" fill="#e5b4ab"/></g>`,
+    piece:(c)=>`<rect x="-10" y="-20" width="20" height="20" rx="2" fill="${c[0]}" ${ST}/><circle cx="0" cy="-21" r="5" fill="${c[0]}" ${ST}/><circle cx="10.5" cy="-10" r="5" fill="${c[0]}" ${ST}/><rect x="-8.5" y="-18.5" width="17" height="17" fill="${c[0]}"/>`,
+    qsign:(c)=>`<line x1="0" y1="0" x2="0" y2="-14" stroke="#b89c70" stroke-width="2.4"/><circle cy="-24" r="11" fill="${c[0]}" ${ST}/><text y="-19" text-anchor="middle" font-size="15" font-weight="900" fill="#fbf8f2" font-family="Zen Maru Gothic,sans-serif">?</text>`,
+    chest:(c)=>`<rect x="-13" y="-13" width="26" height="13" rx="1.5" fill="#c99d72" ${ST}/><path d="M-13 -13 a13 8 0 0 1 26 0 z" fill="#b5875e" ${ST}/><rect x="-3" y="-15" width="6" height="7" rx="1" fill="#f0db93"/>`,
+    key:(c,t="A")=>`<rect x="-12" y="-20" width="24" height="20" rx="4" fill="${c[1]}" ${ST}/><rect x="-9" y="-19" width="18" height="14" rx="3" fill="${c[2]}"/><text y="-8" text-anchor="middle" font-size="10" font-weight="900" fill="#5c645c" font-family="Zen Maru Gothic,sans-serif">${t}</text>`,
+    letter:(c)=>`<g transform="rotate(-8)"><rect x="-13" y="-17" width="26" height="17" fill="#fbf8f2" stroke="#e3dccd" stroke-width="1.2"/><path d="M-13 -17 L0 -7 L13 -17" fill="${c[0]}" ${ST}/></g>`,
+    stall:(c)=>`<rect x="-13" y="-15" width="26" height="15" fill="#f2ebdd" stroke="#e3dccd" stroke-width="1.2"/><rect x="-10" y="-9" width="20" height="5" fill="${c[1]}"/>${[0,1,2,3].map(j=>`<path d="M${-15+j*7.5} -15 v-8 h7.5 v8 a3.75 3.75 0 0 1 -7.5 0z" fill="${j%2?"#fbf8f2":c[0]}"/>`).join("")}`,
+    crate:(c)=>`<rect x="-9" y="-16" width="18" height="16" fill="#d9bf95" ${ST}/><path d="M-9 -16 L9 0 M9 -16 L-9 0" stroke="#bf9f72" stroke-width="1.6"/>`,
+    note:(c)=>`<ellipse cx="-5" cy="-5" rx="6" ry="4.5" transform="rotate(-20 -5 -5)" fill="${c[1]}"/><path d="M0 -6 V-30 q8 4 10 12" fill="none" stroke="${c[1]}" stroke-width="2.6" stroke-linecap="round"/>`,
+    drum:(c)=>`<rect x="-12" y="-16" width="24" height="14" fill="${c[0]}" ${ST}/><path d="M-12 -16 l6 14 l6 -14 l6 14 l6 -14" fill="none" stroke="#fbf8f2" stroke-width="1.4"/><ellipse cy="-16" rx="12" ry="4" fill="#fbf8f2" stroke="#e3dccd" stroke-width="1.2"/><ellipse cy="-2" rx="12" ry="3" fill="${c[1]}"/>`,
+  };
+  const THEME={"":[["cube","pink"],["star","butter"],["cube","blue"],["star","pink"]],
+    relax:[["cloud"],["cup","pink"],["pot","sage"],["cloud"]],
+    action:[["hump","pink"],["flag","butter"],["booth","pink"],["flag","blue"]],
+    memory:[["balloons"],["bulb"],["balloons"],["bulb"]],
+    craft:[["scissors","pink"],["pencil","butter"],["star","pink"],["pencil","blue"]],
+    puzzle:[["piece","butter"],["piece","pink"],["cube","sage"],["piece","blue"]],
+    quiz:[["qsign","blue"],["chest"],["qsign","pink"],["qsign","butter"]],
+    typing:[["key","cream","A"],["letter","pink"],["key","cream","あ"],["key","cream","Z"]],
+    sim:[["stall","pink"],["crate"],["stall","blue"],["flag","sage"]],
+    music:[["note","lilac"],["drum","pink"],["note","blue"],["note","sage"]]};
+  const RING=[[-122,-14],[122,-10],[-108,48],[110,50],[-86,-70],[88,-68],[-44,82],[46,84],[-152,22],[152,24],[-128,-52],[130,-48],[-96,10],[98,14],[-70,66],[72,-84],[0,96],[-160,-30],[160,-26]];
+  const zone=[], props=[], placed=[];
+  A.forEach((a,i)=>{
+    const tc=tiles[i].style.getPropertyValue("--c");
+    zone.push(`<ellipse cx="${a[0].toFixed(1)}" cy="${(a[1]-(sp?2:4)).toFixed(1)}" rx="${sp?100:138}" ry="${sp?70:84}" fill="${tc}" opacity=".42" stroke="#fbf8f2" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`);
+    const th=THEME[tiles[i].dataset.genre||""]||THEME[""]; let k=0;
+    for(const [dx,dy] of RING){ if(k>=5) break;
+      const x=a[0]+dx*(sp?.72:1), y=a[1]+dy*(sp?.78:1);
+      if(x<m+16||x>W-m-16||y<m+34||y>H-m-6) continue;
+      if(y<(sp?66:80) && Math.abs(x-W/2)<(sp?130:200)) continue;
+      if(A.some((o,j)=>j!==i && Math.hypot(o[0]-x,o[1]-y)<Math.hypot(a[0]-x,a[1]-y)*1.05)) continue; /* となりのエリアの飾りに見えないように */
+      if(near(x,y,sp?20:24) || nearSpot(x,y) || placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<(sp?30:44))) continue;
+      const [nm,col,t]=th[k%th.length]; placed.push([x,y]);
+      props.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sp?.9:1.3})" style="filter:drop-shadow(0 2px 1.5px rgba(80,60,30,.22))">${PR[nm](P[col||"pink"],t)}</g>`); k++;
+    }
+  });
   /* 各アトラクションの広場 */
   const plaza=A.map((a,i)=>`<ellipse cx="${a[0].toFixed(1)}" cy="${(a[1]-(sp?4:6)).toFixed(1)}" rx="${sp?56:76}" ry="${sp?24:30}" fill="${tiles[i].style.getPropertyValue("--c")}" stroke="#fbf8f2" stroke-width="3"/>`).join("");
   /* 入口ゲート */
@@ -1307,10 +1358,10 @@ function drawMap(A,rows,cols,padX,top,rowH){
   mapSvg.innerHTML=`<defs><pattern id="lawn" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#dde6d2"/><circle cx="4" cy="5" r="1.1" fill="#c9d6bd"/><circle cx="12" cy="12" r="1.1" fill="#c9d6bd"/></pattern></defs>
     <rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="#fbf8f2"/>
     <rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="10" fill="url(#lawn)"/>
-    ${plaza}
+    <clipPath id="lawnClip"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="10"/></clipPath><g clip-path="url(#lawnClip)">${zone.join("")}</g>${plaza}
     <path d="${road}" fill="none" stroke="#e3d6bb" stroke-width="${sp?24:30}" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="${road}" fill="none" stroke="#f7f0e1" stroke-width="${sp?18:23}" stroke-linecap="round" stroke-linejoin="round"/>
-    ${deco.join("")}${gate}${folds}`;
+    ${deco.join("")}${props.join("")}${gate}${folds}`;
 }
 function pointAt(d){
   const {pts,cum}=MAP; d=Math.max(0,Math.min(cum[cum.length-1],d));
