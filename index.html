@@ -183,7 +183,7 @@ svg{display:block;overflow:visible}
 .spot .sign{position:relative;display:block;margin-top:10px;white-space:nowrap;filter:drop-shadow(0 3px 3px rgba(80,60,30,.24));transform:rotate(var(--r,0deg));transition:transform .3s var(--ease-pop)}
 .spot .rib{display:block;position:relative;padding:4px 19px 5px;text-align:center;line-height:1.25;background:var(--grain),var(--d);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);transition:background .2s}
 .spot .rib small{display:block;font-size:.62rem;font-weight:800;color:rgba(70,50,40,.62);letter-spacing:.04em}
-.spot .rib em{display:block;font-style:normal;font-weight:900;font-size:.84rem;color:#2c2a28;letter-spacing:.04em}
+.spot .rib em{display:block;font-style:normal;font-weight:900;font-size:.84rem;color:var(--ink);letter-spacing:.04em}
 .spot .sign b{position:absolute;right:-7px;top:-9px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--grain),var(--white);font-size:.66rem;font-weight:900;line-height:1;color:#985f56;box-shadow:0 1px 2px rgba(80,60,30,.25)}
 
 .spot:hover .ic,.spot:focus-visible .ic{transform:translateY(-5px) rotate(-5deg)}
@@ -1246,12 +1246,21 @@ const WALK={d:0,raf:0};
 const mapSvg=document.getElementById("map");
 const jit=(i,k)=>Math.sin(i*12.9898+k*78.233)*43758.5453%1;
 function layoutMap(){
-  const W=board.clientWidth, sp=W<640, cols=sp?3:5, n=tiles.length, rows=Math.ceil(n/cols);
-  const padX=sp?Math.max(W*.15,64):W*.1, top=sp?140:150, rowH=sp?114:128, H=top+(rows-1)*rowH+(sp?60:66);
-  board.style.setProperty("--h",H+"px");
-  /* 道しるべの位置（へび行） */
+  const W=board.clientWidth, sp=W<640, cols=sp?2:W<900?4:5, n=tiles.length, rows=Math.ceil(n/cols);
+  const padX=sp?W*.27:W*.1, top=sp?140:156, rowH=sp?118:158;
+  /* 道しるべの位置：へび行をもとに、遊園地の地図らしく 上下左右に ずらして置く（きっちり揃えない） */
+  const colW=(W-2*padX)/(cols-1);
+  const OY=sp?[0,26,-8,22,-12,28,-6,24,-10,20]:[14,-30,24,-26,12,34,-20,30,-28,10];
+  const OX=sp?[-10,6,14,-18,-4,12,10,-14,-8,16]:[-.04,.1,-.12,.08,-.02,.1,-.06,.14,-.1,.04].map(v=>v*colW);
   const A=tiles.map((t,i)=>{ const r=Math.floor(i/cols), c0=i%cols, c=r%2?cols-1-c0:c0;
-    return [padX+c*(W-2*padX)/(cols-1)+jit(i,1)*(sp?4:18), top+r*rowH+jit(i,2)*(sp?8:14)]; });
+    const x=padX+c*colW+(OX[i%10]||0)+(!sp&&r%2?colW*.18:0);
+    return [Math.min(W-padX*.7,Math.max(padX*.7,x)), top+r*rowH+(OY[i%10]||0)]; });
+  /* いちばん下の看板が地図からはみ出さないよう、看板の下はしまで 地図をのばす */
+  /* 看板の幅をはかって、地図の左右からはみ出さないように内側へよせる */
+  tiles.forEach((t,i)=>{ const hw=t.offsetWidth/2+(sp?14:18); A[i][0]=Math.min(W-hw,Math.max(hw,A[i][0])); t.style.left=A[i][0]+"px"; t.style.top=A[i][1]+"px"; });
+  const bt=board.getBoundingClientRect().top, low=Math.max(...tiles.map(t=>t.getBoundingClientRect().bottom-bt));
+  const H=Math.ceil(Math.max(top+(rows-1)*rowH+(sp?60:66), low+(sp?26:32)));
+  board.style.setProperty("--h",H+"px");
   /* 曲がり角に少しふくらみを入れて、なめらかな道に */
   const K=[[A[0][0]-padX*.9,A[0][1]+14]];
   A.forEach((a,i)=>{ K.push(a); const nx=A[i+1];
