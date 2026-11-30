@@ -145,11 +145,7 @@ svg{display:block;overflow:visible}
 @keyframes flutter{50%{transform:rotate(4deg)}}
 
 /* ---------- カテゴリのまち（ニワトリが歩く） ---------- */
-.town{width:min(1100px,calc(100% - 24px));margin:10px auto 0;scroll-margin-top:70px}
-.sec-head{text-align:center;margin-bottom:10px}
-.sec-head .eyebrow{color:var(--sage-dd);opacity:1}
-.sec-head h2{font-weight:900;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.3;margin-top:4px}
-.sec-head p{color:var(--sub);font-size:.95rem}
+.town{width:min(1100px,calc(100% - 24px));margin:calc(var(--sec-gap) * .6) auto 0;scroll-margin-top:70px}
 .board-wrap{padding:16px 0 30px}
 /* クラフト紙の地図（盤の形・道・飾りは JS で SVG に描く） */
 .board{position:relative;width:min(1000px,100%);margin:0 auto;height:var(--h,460px);transform:rotate(-.6deg)}
@@ -319,19 +315,19 @@ svg{display:block;overflow:visible}
 @media (max-width:640px){.pop-foot .btn{padding:11px 16px;font-size:.88rem}.pop-sheet{padding:2px 10px 16px}.pu{padding:30px 10% 0}.pop-stage{aspect-ratio:600/380}.pop-stage .page{left:-1%;right:-1%}.pu{padding:56px 9% 0}}
 @media (prefers-reduced-motion:reduce){.pop-card,.popup,.pop-title,.pop-sheet{transition:none!important}}
 /* ---------- ゲームいちらん ---------- */
-.games{width:min(1180px,calc(100% - 32px));margin:40px auto 0;scroll-margin-top:76px}
-.finder{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:920px;margin:0 auto 38px;padding:14px 16px;border-radius:8px;
+.games{width:min(1180px,calc(100% - 32px));margin:var(--sec-gap) auto 0;scroll-margin-top:76px}
+.finder{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:920px;margin:0 auto 44px;padding:12px 14px;border-radius:var(--rad-m);
   background:var(--grain),var(--fiber),var(--cream);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 var(--cream-d)}
-.search{flex:1 1 280px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:10px;background:var(--white);box-shadow:inset 0 2px 4px rgba(60,50,35,.12);transition:box-shadow .2s}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 8px 6px 18px;border-radius:var(--rad-pill);background:var(--white);box-shadow:inset 0 2px 4px rgba(60,50,35,.12);transition:box-shadow .2s}
 .search:focus-within{box-shadow:inset 0 2px 4px rgba(60,50,35,.12),0 0 0 3px var(--butter)}
 .search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--ink);outline:none}
 .search input::placeholder{color:var(--sub);opacity:.75;font-weight:500}
 .search input::-webkit-search-cancel-button{display:none}
-.search .clear{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);font:inherit;font-weight:900;line-height:1;cursor:pointer}
+.search .clear{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);font:inherit;font-weight:900;line-height:1;cursor:pointer}
 .sortrow{display:flex;align-items:center;gap:10px}
 .catlabel{font-size:.74rem;font-weight:700;color:var(--sub)}
-.sorts{display:inline-flex;padding:3px;border-radius:10px;background:var(--cream-d)}
-.sort{font:inherit;font-size:.8rem;font-weight:700;color:var(--ink);background:none;border:0;border-radius:8px;padding:4px 12px;line-height:1.5;cursor:pointer;white-space:nowrap;transition:background .2s,box-shadow .2s}
+.sorts{display:inline-flex;padding:3px;border-radius:var(--rad-pill);background:var(--cream-d)}
+.sort{font:inherit;font-size:.8rem;font-weight:700;color:var(--ink);background:none;border:0;border-radius:var(--rad-pill);padding:4px 14px;min-height:44px;line-height:1.5;cursor:pointer;white-space:nowrap;transition:background .2s,box-shadow .2s}
 .sort[aria-pressed="true"]{background:var(--grain),var(--white);box-shadow:var(--shadow-s)}
 .found{flex-basis:100%;font-size:.86rem;font-weight:700;color:var(--sage-dd)}
 .found:empty{display:none}
@@ -355,12 +351,12 @@ svg{display:block;overflow:visible}
   --r:0deg;--tape:rgba(240,219,147,.82);
   position:relative;display:flex;flex-direction:column;padding:12px 12px 16px;border-radius:4px;
   background:var(--grain),var(--fiber),var(--white);box-shadow:var(--edge),var(--shadow-m);
-  transform:rotate(var(--r));transition:transform .45s var(--ease-pop),box-shadow .35s;
+  transform:rotate(var(--r));transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out);
 }
 .card::before{content:"";position:absolute;z-index:2;top:-11px;left:50%;width:86px;height:24px;transform:translateX(-50%) rotate(var(--tr,-4deg));background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.06);pointer-events:none}
 .card::after{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:0 0 4px 0;pointer-events:none;
   background:linear-gradient(315deg,var(--bg) 0 50%,var(--cream-d) 50% 100%);box-shadow:-2px -2px 3px rgba(60,50,35,.12)}
-.card:hover{transform:translateY(-8px) rotate(calc(var(--r) * -.5));box-shadow:var(--edge),var(--shadow-l)}
+.card:hover{transform:translateY(-2px) rotate(var(--r));box-shadow:var(--edge),var(--shadow-l)}
 .card.pre{opacity:0;transform:translateY(40px) rotate(calc(var(--r) + 4deg))}
 .card.in{animation:placeCard .8s var(--ease-pop) backwards;animation-delay:var(--delay,0s)}
 @keyframes placeCard{from{opacity:0;transform:translateY(-30px) rotate(calc(var(--r) - 6deg)) scale(1.04)}}
@@ -382,10 +378,10 @@ svg{display:block;overflow:visible}
 .card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:auto 18px 0 4px;padding-top:14px}
 .stats{position:relative;z-index:2;display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700}
 .stat{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;background:var(--cream)}
-.like{position:relative;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:40px;min-height:38px;padding:3px 12px;border:0;border-radius:999px;
+.like{position:relative;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:3px 12px;border:0;border-radius:999px;
   background:var(--grain),var(--cream);color:var(--ink);box-shadow:inset 0 -2px 0 var(--cream-d);transition:transform .25s var(--ease-pop),background .2s}
-.like:hover{transform:scale(1.1) rotate(-6deg)}
-.like .hrt{display:inline-block;font-size:1.05rem;line-height:1;color:#8a7f73;transition:color .2s}
+.like:hover{transform:translateY(-1px)}
+.like .hrt{display:inline-block;font-size:1.05rem;line-height:1;color:#73695e;transition:color .2s}
 .like.on{background:var(--grain),var(--pink-l);box-shadow:inset 0 -2px 0 var(--pink)}
 .like.on .hrt{color:#c9505f}
 .like.pop .hrt{animation:heartPop .45s var(--ease-pop)}
@@ -394,9 +390,9 @@ svg{display:block;overflow:visible}
 @keyframes bit{from{transform:translate(-50%,-50%) rotate(0);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(220deg) scale(.5);opacity:0}}
 /* 知名度が上がるまで、遊んだ回数・いいねの数は隠しておく（数えるのは裏で続けます）。戻すときはこの1行を消す */
 .stat,.like .n-like{display:none}
-.play{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:.86rem;line-height:1;padding:10px 18px;border-radius:999px;color:#7a4740;
+.play{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:900;font-size:.86rem;line-height:1;padding:10px 20px;border-radius:999px;color:#7a4740;
   background:var(--grain),linear-gradient(180deg,#f0cdc6,#e5b4ab);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px #fbf8f2,0 4px 0 2px #cf968c,0 8px 10px -2px rgba(150,90,80,.3);transition:transform .3s var(--ease-pop),background .2s}
-.card:hover .play{transform:translateX(3px) rotate(-2deg)}
+.card:hover .play{transform:translateX(2px)}
 .empty{max-width:520px;margin:0 auto;text-align:center;padding:30px 16px;border-radius:6px;background:var(--grain),var(--white);box-shadow:var(--shadow-m);font-weight:900}
 .empty svg{width:70px;margin:0 auto 6px}
 .empty p{color:var(--sub);font-size:.86rem;font-weight:500}
@@ -505,7 +501,8 @@ svg{display:block;overflow:visible}
   .card .genre i svg{width:11px;height:11px}
   .card .foot{padding-top:6px;margin-right:12px}
   .card .play{padding:8px 13px;font-size:.8rem}
-  .like{min-height:32px;padding:2px 10px}
+  .like{min-height:44px;min-width:44px;padding:2px 10px}
+  .card .play{min-height:44px}
   .maker{margin-top:80px}
   .note{padding:30px 22px}
   .maker-links{justify-content:center}
@@ -531,15 +528,8 @@ svg{display:block;overflow:visible}
 /* ---------- うごき（全体） ---------- */
 .walker:not(.walking) .chick svg{animation:idle 5.5s ease-in-out infinite}
 @keyframes idle{0%,78%,100%{transform:none}82%{transform:translateY(-9px) rotate(-4deg)}86%{transform:none}90%{transform:translateY(-5px) rotate(3deg)}94%{transform:none}}
-.sec-head .ch{display:inline-block;white-space:pre}
-.js-motion .sec-head:not(.on) .ch{opacity:0;transform:translateY(.6em) rotate(-10deg) scale(.7)}
-.js-motion .sec-head:not(.on) .eyebrow{opacity:0;letter-spacing:.6em}
-.sec-head .eyebrow{transition:opacity .6s,letter-spacing .8s var(--ease-out)}
-.sec-head.on .ch{animation:chPop .55s var(--ease-pop) both;animation-delay:calc(var(--i) * .045s)}
-@keyframes chPop{from{opacity:0;transform:translateY(.6em) rotate(-10deg) scale(.7)}}
-.card .art img{transition:transform .5s var(--ease-pop)}
-.card:hover .art img{transform:scale(1.05) rotate(-.6deg)}
-.card:hover::before{animation:tape .5s ease-in-out}
+.card .art img{transition:transform .4s var(--ease-out)}
+.card:hover .art img{transform:scale(1.03)}
 @keyframes tape{30%{transform:translateX(-50%) rotate(calc(var(--tr,-4deg) + 5deg))}65%{transform:translateX(-50%) rotate(calc(var(--tr,-4deg) - 3deg))}}
 
 @media (prefers-reduced-motion:reduce){
@@ -609,9 +599,9 @@ svg{display:block;overflow:visible}
             <rect x="24" y="262" width="212" height="100" fill="#8fa287"/>
             <polygon points="130,262 236,262 236,362 130,362" fill="#7f9378"/>
             <rect x="40" y="274" width="106" height="30" rx="2" fill="#fbf8f2"/>
-            <text x="93" y="295" text-anchor="middle" font-family="Zen Maru Gothic,sans-serif" font-weight="900" font-size="14" fill="#3c3a38" letter-spacing="1">PICO GACHA</text>
+            <text x="93" y="295" text-anchor="middle" font-family="Zen Maru Gothic,sans-serif" font-weight="900" font-size="14" fill="#3b4740" letter-spacing="1">PICO GACHA</text>
             <rect x="160" y="274" width="58" height="30" rx="2" fill="#e5b4ab"/>
-            <text x="189" y="294" text-anchor="middle" font-family="Zen Maru Gothic,sans-serif" font-weight="900" font-size="12" fill="#3c3a38">1回 0円</text>
+            <text x="189" y="294" text-anchor="middle" font-family="Zen Maru Gothic,sans-serif" font-weight="900" font-size="12" fill="#3b4740">1回 0円</text>
             <rect x="150" y="314" width="72" height="40" rx="4" fill="#7c6a5e"/><rect x="156" y="318" width="60" height="10" rx="2" fill="#9a8678"/>
             <g class="knob" id="knob">
               <polygon points="76,308 98,308 114,324 114,346 98,362 76,362 60,346 60,324" fill="#fbf8f2"/>
@@ -633,8 +623,9 @@ svg{display:block;overflow:visible}
 
   <section class="town" id="town" aria-labelledby="townH">
     <div class="sec-head">
-      <p class="eyebrow">CATEGORY TOWN</p>
+      <p class="sec-word" aria-hidden="true">Wander</p>
       <h2 id="townH">どこで あそぶ？</h2>
+      <p class="sec-tag">地図の場所をおすと、その遊びがひらきます。</p>
     </div>
     <div class="board-wrap">
       <div class="board" id="board" role="group" aria-label="カテゴリでしぼりこむ">
@@ -659,7 +650,7 @@ svg{display:block;overflow:visible}
         <div class="pop-games" id="popGames"></div>
         <div class="pop-foot">
           <a class="btn sage" id="popGo" href="#games">いちらんで見る ↓</a>
-          <button class="btn white" id="popBack" type="button">ほかの場所へ</button>
+          <button class="btn white" id="popBack" type="button">ほかの場所をえらぶ</button>
         </div>
         </div>
       </div></div>
@@ -668,8 +659,9 @@ svg{display:block;overflow:visible}
 
   <section class="games" id="games" aria-labelledby="gamesH">
     <div class="sec-head">
-      <p class="eyebrow">GAMES</p>
+      <p class="sec-word" aria-hidden="true">Play</p>
       <h2 id="gamesH">ゲームいちらん</h2>
+      <p class="sec-tag">すきなものから、すこしずつ。</p>
     </div>
     <div class="finder" role="search">
       <label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="ゲームをさがす（例：パン）" aria-label="ゲームをキーワードでさがす" autocomplete="off" enterkeyhint="search"><button class="clear" id="qClear" type="button" aria-label="キーワードを消す" hidden>×</button></label>
@@ -890,7 +882,7 @@ function genreList(keys){
 const grid = document.getElementById("grid");
 GAMES.forEach((g,i)=>{
   const a=document.createElement("div");
-  a.className="card"+(RM?"":" pre"); a.dataset.id=g.title;
+  a.className="card"; a.dataset.id=g.title;
   a.style.setProperty("--r",[-1.2,.9,-.6,1.3,-1,.7][i%6]+"deg");
   a.style.setProperty("--tr",[-4,3,-2,5,-5,2][i%6]+"deg");
   a.style.setProperty("--tape",TAPES[i%4]);
@@ -1602,14 +1594,9 @@ function burst(btn){
 (()=>{
   if(RM || !window.IntersectionObserver) return;
   document.documentElement.classList.add("js-motion");
-  document.querySelectorAll(".sec-head h2").forEach(h=>{
-    if(h.children.length) return;
-    h.setAttribute("aria-label",h.textContent);
-    h.innerHTML=[...h.textContent].map((c,i)=>`<span class="ch" aria-hidden="true" style="--i:${i}">${c}</span>`).join("");
-  });
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("on"); io.unobserve(e.target); } }),{threshold:.4});
-  document.querySelectorAll(".sec-head,.gfoot-word").forEach(el=>io.observe(el));
-  setTimeout(()=>{ if(navigator.webdriver) document.querySelectorAll(".sec-head,.gfoot-word").forEach(el=>el.classList.add("on")); },1500);
+  document.querySelectorAll(".gfoot-word").forEach(el=>io.observe(el));
+  setTimeout(()=>{ if(navigator.webdriver) document.querySelectorAll(".gfoot-word").forEach(el=>el.classList.add("on")); },1500);
   tiles.forEach((t,i)=>t.style.setProperty("--n",i));
 
 })();
