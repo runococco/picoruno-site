@@ -146,9 +146,15 @@ svg{display:block;overflow:visible}
 
 /* ---------- カテゴリのまち（ニワトリが歩く） ---------- */
 .town{width:min(1100px,calc(100% - 24px));margin:calc(var(--sec-gap) * .6) auto 0;scroll-margin-top:70px}
-.board-wrap{padding:16px 0 30px}
+.board-wrap{padding:16px 0 30px;perspective:1700px;perspective-origin:50% 0}
 /* クラフト紙の地図（盤の形・道・飾りは JS で SVG に描く） */
-.board{position:relative;width:min(1000px,100%);margin:0 auto;height:var(--h,460px);transform:rotate(-.6deg)}
+.board{position:relative;width:min(1000px,100%);margin:0 auto;height:var(--h,460px);--tilt:18deg;transform:rotateX(var(--tilt)) rotate(-.6deg);transform-origin:50% 100%;transform-style:preserve-3d}
+/* 地図は机に置いた本のページ。場所の模型と看板、ニワトリは、ページから起き上がって立つ */
+.board .spot,.board .walker{transform-style:preserve-3d}
+@media (max-width:639px){.board{--tilt:12deg}}
+.board .spot .ic{transform-origin:50% 100%;transform:rotateX(calc(var(--tilt) * -1))}
+.board .spot .sign{transform-origin:50% 0}
+.board .walker .chick{transform:rotateX(calc(var(--tilt) * -1)) scaleX(var(--dir,1))}
 /* パンフをひらくモーション（たたんだ紙のコピーを動かして、終わったら本物を見せる） */
 .board.folding{perspective:1800px}
 .board.folding > :not(.fold){visibility:hidden}
@@ -186,8 +192,8 @@ svg{display:block;overflow:visible}
 .spot .rib em{display:block;font-style:normal;font-weight:900;font-size:.84rem;color:var(--ink);letter-spacing:.04em}
 .spot .sign b{position:absolute;right:-7px;top:-9px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:var(--grain),var(--white);font-size:.66rem;font-weight:900;line-height:1;color:#985f56;box-shadow:0 1px 2px rgba(80,60,30,.25)}
 
-.spot:hover .ic,.spot:focus-visible .ic{transform:translateY(-5px) rotate(-5deg)}
-.spot[aria-pressed="true"] .ic{transform:translateY(-6px)}
+.spot:hover .ic,.spot:focus-visible .ic{transform:rotateX(calc(var(--tilt,0deg) * -1)) translateY(-5px)}
+.spot[aria-pressed="true"] .ic{transform:rotateX(calc(var(--tilt,0deg) * -1)) translateY(-6px)}
 .spot[aria-pressed="true"] .sign{transform:rotate(0) scale(1.08)}
 .spot[aria-pressed="true"] .rib{background:var(--grain),var(--butter)}
 .spot[aria-pressed="true"] .sign b{background:var(--grain),#a8695f;color:#fff}
@@ -199,7 +205,7 @@ svg{display:block;overflow:visible}
 .spot .ic.mini::before{display:none}
 .spot .ic.mini svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(1.5px 0 0 #fbf8f2) drop-shadow(-1.5px 0 0 #fbf8f2) drop-shadow(0 -1.5px 0 #fbf8f2) drop-shadow(0 4px 3px rgba(80,60,30,.32))}
 .spot.has-mini .sign{margin-top:12px}
-.spot.has-mini:hover .ic,.spot.has-mini:focus-visible .ic{transform:translateY(-5px) rotate(-2deg)}
+.spot.has-mini:hover .ic,.spot.has-mini:focus-visible .ic{transform:rotateX(calc(var(--tilt,0deg) * -1)) translateY(-5px)}
 @media (max-width:639px){.spot.has-mini{--ic:40px}.spot .ic.mini{width:92px;height:40px}}
 @media (max-width:639px){.spot{--ic:42px}.spot .rib{padding:3px 12px 4px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%,7px 50%)}.spot .rib em{font-size:.76rem;letter-spacing:0}.spot .rib small{font-size:.55rem;letter-spacing:-.02em}.spot .sign{margin-top:9px}.spot .sign b{min-width:18px;height:18px;font-size:.6rem;top:-8px;right:-6px}.board .tape{width:64px;height:20px}}
 
@@ -517,7 +523,7 @@ svg{display:block;overflow:visible}
   .gacha{width:136px;right:calc(50% - 108px)}
   .cat{width:70px;right:calc(50% + 22px)}
 }
-@media (hover:none){.spot:hover .ic{transform:none}.spot[aria-pressed="true"] .ic{transform:translateY(-6px)}}
+@media (hover:none){.spot:hover .ic{transform:rotateX(calc(var(--tilt,0deg) * -1))}.spot[aria-pressed="true"] .ic{transform:rotateX(calc(var(--tilt,0deg) * -1)) translateY(-6px)}}
 
 @media (prefers-reduced-motion:reduce){
   .card.pre{opacity:1;transform:rotate(var(--r))}
@@ -1258,7 +1264,9 @@ function layoutMap(){
   /* いちばん下の看板が地図からはみ出さないよう、看板の下はしまで 地図をのばす */
   /* 看板の幅をはかって、地図の左右からはみ出さないように内側へよせる */
   tiles.forEach((t,i)=>{ const hw=t.offsetWidth/2+(sp?14:18); A[i][0]=Math.min(W-hw,Math.max(hw,A[i][0])); t.style.left=A[i][0]+"px"; t.style.top=A[i][1]+"px"; });
+  board.style.transform="none"; /* かたむける前の平らな状態ではかる */
   const bt=board.getBoundingClientRect().top, low=Math.max(...tiles.map(t=>t.getBoundingClientRect().bottom-bt));
+  board.style.transform="";
   const H=Math.ceil(Math.max(top+(rows-1)*rowH+(sp?60:66), low+(sp?26:32)));
   board.style.setProperty("--h",H+"px");
   /* 曲がり角に少しふくらみを入れて、なめらかな道に */
@@ -1346,7 +1354,15 @@ function drawMap(A,rows,cols,padX,top,rowH){
       items.push([jy,`<g transform="translate(${jx.toFixed(1)} ${jy.toFixed(1)}) scale(${sp?.8:1.08})" style="filter:drop-shadow(0 2px 1.5px rgba(80,60,30,.22))">${PR[nm](P[col||"pink"],t)}</g>`]);
     } else { const z=fk++%9; items.push([jy, z===4?balloon(jx,jy,fk):z%3===1?bush(jx,jy,fk):z%3===2?flowers(jx,jy,fk):tree(jx,jy,fk)]); }
   }
-  items.sort((p,q)=>p[0]-q[0]).forEach(it=>props.push(it[1]));
+  /* 飛び出す絵本のように：ぜんぶ紙から立ち上がって見せる（足もとの折りしろ＋うしろに落ちる影） */
+  const shadows=[];
+  items.sort((p,q)=>p[0]-q[0]).forEach(([,str])=>{
+    const mt=str.match(/^<g transform="translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)"/); if(!mt){ props.push(str); return; }
+    const [X,Y,S]=[+mt[1],+mt[2],+mt[3]];
+    shadows.push(str.replace(mt[0],`<g transform="translate(${X} ${Y}) matrix(${S},0,${(-.9*S).toFixed(3)},${(.42*S).toFixed(3)},0,0)"`).replace(/ style="[^"]*"/,""));
+    const tw=11*S;
+    props.push(`<path d="M${(X-tw).toFixed(1)} ${Y.toFixed(1)} h${(tw*2).toFixed(1)} l${(3*S).toFixed(1)} ${(3.4*S).toFixed(1)} h${(-tw*2).toFixed(1)} z" fill="#f4f0e4" opacity=".9"/><path d="M${(X-tw).toFixed(1)} ${Y.toFixed(1)} h${(tw*2).toFixed(1)}" stroke="#c8bb9e" stroke-width=".9" opacity=".8"/>`+str.replace(/ style="[^"]*"/,""));
+  });
   /* 各アトラクションの広場 */
   const plaza=A.map((a,i)=>`<ellipse cx="${a[0].toFixed(1)}" cy="${(a[1]-(sp?4:6)).toFixed(1)}" rx="${sp?56:76}" ry="${sp?24:30}" fill="${tiles[i].style.getPropertyValue("--c")}" stroke="#fbf8f2" stroke-width="3"/>`).join("");
   /* 入口ゲート */
@@ -1354,13 +1370,13 @@ function drawMap(A,rows,cols,padX,top,rowH){
   /* 三つ折りパンフの折り目 */
   const folds=(sp?[W/2]:[W/3,W*2/3]).map(x=>`<rect x="${x-1}" y="0" width="2" height="${H}" fill="#7a6648" opacity=".08"/><rect x="${x+1}" y="0" width="1.5" height="${H}" fill="#fff" opacity=".35"/>`).join("");
   mapSvg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  mapSvg.innerHTML=`<defs><pattern id="lawn" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#dde6d2"/><circle cx="4" cy="5" r="1.1" fill="#c9d6bd"/><circle cx="12" cy="12" r="1.1" fill="#c9d6bd"/></pattern></defs>
+  mapSvg.innerHTML=`<defs><filter id="popSh" x="-5%" y="-5%" width="110%" height="110%"><feFlood flood-color="#5d4a2e"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="1.3"/></filter><pattern id="lawn" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#dde6d2"/><circle cx="4" cy="5" r="1.1" fill="#c9d6bd"/><circle cx="12" cy="12" r="1.1" fill="#c9d6bd"/></pattern></defs>
     <rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="#fbf8f2"/>
     <rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="10" fill="url(#lawn)"/>
     <clipPath id="lawnClip"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="10"/></clipPath><g clip-path="url(#lawnClip)">${zone.join("")}</g>${plaza}
     <path d="${road}" fill="none" stroke="#e3d6bb" stroke-width="${sp?24:30}" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="${road}" fill="none" stroke="#f7f0e1" stroke-width="${sp?18:23}" stroke-linecap="round" stroke-linejoin="round"/>
-    ${deco.join("")}${props.join("")}${gate}${folds}`;
+    ${deco.join("")}<g filter="url(#popSh)" opacity=".3">${shadows.join("")}</g>${props.join("")}${gate}${folds}`;
 }
 function pointAt(d){
   const {pts,cum}=MAP; d=Math.max(0,Math.min(cum[cum.length-1],d));
