@@ -1271,7 +1271,7 @@ function layoutMap(){
     return [Math.min(W-padX*.7,Math.max(padX*.7,x)), top+r*rowH+(OY[i%10]||0)]; });
   /* いちばん下の看板が地図からはみ出さないよう、看板の下はしまで 地図をのばす */
   /* 看板の幅をはかって、地図の左右からはみ出さないように内側へよせる */
-  tiles.forEach((t,i)=>{ const hw=t.offsetWidth/2+(sp?16:30); A[i][0]=Math.min(W-hw,Math.max(hw,A[i][0])); });
+  tiles.forEach((t,i)=>{ const hw=t.offsetWidth/2+(sp?16:W<900?22:30); A[i][0]=Math.min(W-hw,Math.max(hw,A[i][0])); });
   /* ページのかたむき：PC は深め、スマホはひかえめ。奥のふちの上にタイトル看板の場所をあける */
   const th=(sp?34:42)*Math.PI/180, P=sp?1000:1500, rt=sp?84:96;
   const below=Math.max(...tiles.map(t=>t.offsetHeight-parseFloat(getComputedStyle(t).getPropertyValue("--ic"))));
