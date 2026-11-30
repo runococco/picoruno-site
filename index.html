@@ -1247,7 +1247,7 @@ const mapSvg=document.getElementById("map");
 const jit=(i,k)=>Math.sin(i*12.9898+k*78.233)*43758.5453%1;
 function layoutMap(){
   const W=board.clientWidth, sp=W<640, cols=sp?2:W<900?4:5, n=tiles.length, rows=Math.ceil(n/cols);
-  const padX=sp?W*.27:W*.1, top=sp?150:170, rowH=sp?140:200;
+  const padX=sp?W*.27:W*.1, top=sp?146:164, rowH=sp?128:180;
   /* 道しるべの位置：へび行をもとに、遊園地の地図らしく 上下左右に ずらして置く（きっちり揃えない） */
   const colW=(W-2*padX)/(cols-1);
   const OY=sp?[0,26,-8,22,-12,28,-6,24,-10,20]:[14,-30,24,-26,12,34,-20,30,-28,10];
@@ -1289,14 +1289,7 @@ function drawMap(A,rows,cols,padX,top,rowH){
   const tree=(x,y,k)=>{ const c=[["#8fa287","#74876d"],["#adbda6","#8fa287"],["#f0cdc6","#e5b4ab"]][k%3];
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${f})"><g class="msw" style="animation-delay:${(-k*.37).toFixed(2)}s"><rect x="-2" y="-4" width="4" height="12" fill="#b89c70"/><circle cy="-12" r="11" fill="${c[0]}" stroke="#fbf8f2" stroke-width="2"/><path d="M0 -23 a11 11 0 0 1 0 22 z" fill="${c[1]}" opacity=".5"/></g></g>`; };
   const balloon=(x,y,k)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${f})"><g class="mbl" style="animation-delay:${(-k*.53).toFixed(2)}s"><path d="M0 0 q4 8 -1 16" fill="none" stroke="#9a876d" stroke-width="1.2"/><ellipse cy="-9" rx="8" ry="10" fill="${["#e5b4ab","#f0db93","#a9bfcf"][k%3]}" stroke="#fbf8f2" stroke-width="2"/></g></g>`;
-  const deco=[]; let k=0; const step=sp?34:40;
-  for(let y=m+26;y<H-m-6;y+=step) for(let x=m+20;x<W-m-14;x+=step){
-    const jx=x+jit(x,y)*14, jy=y+jit(y,x)*10;
-    if(Math.abs(jit(x*.7,y*.3))<.42) continue;
-    if(jy<(sp?62:70) && Math.abs(jx-W/2)<(sp?120:190)) continue;
-    if(near(jx,jy,sp?26:32) || nearSpot(jx,jy) || A.some(a=>Math.hypot((a[0]-jx)/(sp?.72:1),(a[1]-jy)/(sp?.78:1)*1.4)<150)) continue;
-    deco.push(k%7===3?balloon(jx,jy,k):tree(jx,jy,k)); k++;
-  }
+  const deco=[];
   /* エリアごとのテーマの飾り（遊園地の地図のように、場所のまわりにその世界の小物を置く） */
   const ST='stroke="#fbf8f2" stroke-width="1.6" stroke-linejoin="round"';
   const PR={
@@ -1337,17 +1330,23 @@ function drawMap(A,rows,cols,padX,top,rowH){
   A.forEach((a,i)=>{
     const tc=tiles[i].style.getPropertyValue("--c");
     zone.push(`<ellipse cx="${a[0].toFixed(1)}" cy="${(a[1]-(sp?2:4)).toFixed(1)}" rx="${sp?100:138}" ry="${sp?70:84}" fill="${tc}" opacity=".42" stroke="#fbf8f2" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`);
-    const th=THEME[tiles[i].dataset.genre||""]||THEME[""]; let k=0;
-    for(const [dx,dy] of RING){ if(k>=5) break;
-      const x=a[0]+dx*(sp?.72:1), y=a[1]+dy*(sp?.78:1);
-      if(x<m+16||x>W-m-16||y<m+34||y>H-m-6) continue;
-      if(y<(sp?66:80) && Math.abs(x-W/2)<(sp?130:200)) continue;
-      if(A.some((o,j)=>j!==i && Math.hypot(o[0]-x,o[1]-y)<Math.hypot(a[0]-x,a[1]-y)*1.05)) continue; /* となりのエリアの飾りに見えないように */
-      if(near(x,y,sp?20:24) || nearSpot(x,y) || placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<(sp?30:44))) continue;
-      const [nm,col,t]=th[k%th.length]; placed.push([x,y]);
-      props.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sp?.9:1.3})" style="filter:drop-shadow(0 2px 1.5px rgba(80,60,30,.22))">${PR[nm](P[col||"pink"],t)}</g>`); k++;
-    }
   });
+  /* 地図をすきまなく埋める：近いエリアのテーマの小物、エリアの外は木・しげみ・花・風船（奥から手前の順に描く） */
+  const bush=(x,y,k)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${f})"><path d="M-13 0 a6 6 0 0 1 2 -9 a7.5 7.5 0 0 1 13 -3 a6 6 0 0 1 10 6 a4 4 0 0 1 0 6 z" fill="${["#8fa287","#adbda6","#9fb497"][k%3]}" stroke="#fbf8f2" stroke-width="1.6"/></g>`;
+  const flowers=(x,y,k)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${f})">${[[-6,-2],[2,-6],[7,1]].map(([u,v],j)=>`<circle cx="${u}" cy="${v}" r="3.6" fill="${["#e5b4ab","#f0db93","#fbf8f2","#c9bdd6"][(k+j)%4]}" stroke="#fbf8f2" stroke-width="1"/><circle cx="${u}" cy="${v}" r="1.1" fill="#d8bd66"/>`).join("")}</g>`;
+  const step=sp?25:30, cnt=A.map(()=>0), items=[]; let fk=0;
+  for(let r=0, y=m+30; y<H-m-2; y+=step, r++) for(let x=m+16+(r%2?step/2:0); x<W-m-10; x+=step){
+    const jx=x+jit(x,y)*step*.3, jy=y+jit(y,x)*step*.25;
+    if(jy<(sp?66:78) && Math.abs(jx-W/2)<(sp?128:196)) continue;
+    if(near(jx,jy,sp?17:21) || nearSpot(jx,jy) || placed.some(p=>Math.hypot(p[0]-jx,p[1]-jy)<(sp?24:30))) continue;
+    let j=0, d=1e9; A.forEach((a,q)=>{ const dd=Math.hypot(a[0]-jx,(a[1]-jy)*1.2); if(dd<d){ d=dd; j=q; } });
+    placed.push([jx,jy]);
+    if(d<(sp?122:178) && jit(jx*.3,jy*.9)>-.35){
+      const th=THEME[tiles[j].dataset.genre||""]||THEME[""], [nm,col,t]=th[cnt[j]++%th.length];
+      items.push([jy,`<g transform="translate(${jx.toFixed(1)} ${jy.toFixed(1)}) scale(${sp?.8:1.08})" style="filter:drop-shadow(0 2px 1.5px rgba(80,60,30,.22))">${PR[nm](P[col||"pink"],t)}</g>`]);
+    } else { const z=fk++%9; items.push([jy, z===4?balloon(jx,jy,fk):z%3===1?bush(jx,jy,fk):z%3===2?flowers(jx,jy,fk):tree(jx,jy,fk)]); }
+  }
+  items.sort((p,q)=>p[0]-q[0]).forEach(it=>props.push(it[1]));
   /* 各アトラクションの広場 */
   const plaza=A.map((a,i)=>`<ellipse cx="${a[0].toFixed(1)}" cy="${(a[1]-(sp?4:6)).toFixed(1)}" rx="${sp?56:76}" ry="${sp?24:30}" fill="${tiles[i].style.getPropertyValue("--c")}" stroke="#fbf8f2" stroke-width="3"/>`).join("");
   /* 入口ゲート */
