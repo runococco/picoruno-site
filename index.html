@@ -168,15 +168,26 @@ svg{display:block;overflow:visible}
 .fold .back b{font-weight:900;font-size:clamp(.8rem,2.2vw,1.1rem);color:#fff;padding:3px 16px;background:var(--grain),var(--pink);box-shadow:0 3px 0 var(--pink-d);transform:rotate(-2deg)}
 .fold .back small{font-size:.6rem;letter-spacing:.3em;color:var(--sage-d);font-weight:900}
 .board .map{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 0 #e3d9c6) drop-shadow(0 16px 18px rgba(80,60,30,.22));pointer-events:none}
-/* 地図のタイトル：場所の看板（リボン）とはちがう、遊園地の入口のアーチ看板。地図の奥の広場に立てる */
-.board .ribbon{position:absolute;z-index:var(--rz,20);left:var(--rx,50%);top:var(--ry,0px);transform:translate(-50%,calc(-100% - 22px)) scale(var(--k,1));transform-origin:50% calc(100% + 22px);margin:0;padding:12px 34px 12px;text-align:center;white-space:nowrap;
-  font-weight:900;font-size:1.25rem;line-height:1.25;letter-spacing:.08em;color:#fbf8f2;background:var(--grain),var(--sage-dd);border-radius:999px 999px 10px 10px;
-  box-shadow:inset 0 0 0 4px #5d6f58,inset 0 0 0 6px #fbf8f2,0 5px 0 #46553f,0 14px 18px -8px rgba(40,50,35,.45)}
-.board .ribbon::before{content:"";position:absolute;left:18px;right:18px;top:5px;height:6px;
-  background:radial-gradient(circle,#f6e6ad 2.2px,transparent 2.8px) 0 0/16px 6px repeat-x}
-.board .ribbon::after{content:"";position:absolute;left:22%;right:22%;top:100%;height:22px;z-index:-1;
-  background:linear-gradient(90deg,#e5b4ab 0 10px,transparent 10px calc(100% - 10px),#e5b4ab calc(100% - 10px));box-shadow:0 2px 0 #cf968c}
-.board .ribbon small{display:block;font-size:.62rem;letter-spacing:.4em;color:#f6e6ad}
+/* 地図のタイトル：場所の看板（リボン）とはちがう、木の板を打ちつけた立て看板。地図の奥の広場に立てる */
+.board .ribbon{position:absolute;z-index:var(--rz,20);left:var(--rx,50%);top:var(--ry,0px);transform:translate(-50%,calc(-100% - 22px)) scale(var(--k,1)) rotate(-1.5deg);transform-origin:50% calc(100% + 22px);margin:0;padding:10px 30px 11px;text-align:center;white-space:nowrap;
+  font-weight:900;font-size:1.2rem;line-height:1.25;letter-spacing:.08em;color:#fbf3e2;text-shadow:0 1px 0 #8a6240;border-radius:7px 9px 6px 8px;
+  background:
+    radial-gradient(circle,#7d5a3c 1.6px,#a8825c 2.2px,transparent 2.8px) 9px 7px/calc(100% - 18px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle,#7d5a3c 1.6px,#a8825c 2.2px,transparent 2.8px) calc(100% - 9px) calc(100% - 7px)/calc(100% - 18px) calc(100% - 14px) no-repeat,
+    repeating-linear-gradient(180deg,transparent 0 calc(50% - 1px),#94704c calc(50% - 1px) 50%,transparent 50% 100%),
+    repeating-linear-gradient(176deg,rgba(255,255,255,.07) 0 3px,transparent 3px 9px,rgba(120,85,55,.12) 9px 10px,transparent 10px 17px),
+    var(--grain),linear-gradient(180deg,#c39a70,#b38a62);
+  box-shadow:inset 0 0 0 2px rgba(255,240,215,.18),0 3px 0 #8f6b47,0 12px 16px -8px rgba(70,50,30,.45)}
+/* つたと小さな花 */
+.board .ribbon::before{content:"";position:absolute;left:-10px;top:-8px;width:54px;height:30px;transform:rotate(-12deg);pointer-events:none;
+  background:radial-gradient(circle,#f0cdc6 3.2px,#fbf8f2 3.8px,transparent 4.3px) 36px 4px/12px 12px no-repeat,
+    radial-gradient(ellipse 8px 5px,#8fa287 98%,transparent) 0 10px/16px 10px no-repeat,
+    radial-gradient(ellipse 8px 5px,#74876d 98%,transparent) 14px 4px/16px 10px no-repeat,
+    radial-gradient(ellipse 7px 4.5px,#adbda6 98%,transparent) 24px 14px/14px 9px no-repeat}
+/* 木の柱2本 */
+.board .ribbon::after{content:"";position:absolute;left:20%;right:20%;top:calc(100% - 6px);height:28px;z-index:-1;
+  background:linear-gradient(90deg,#9c7652 0 6px,#b38a62 6px 11px,transparent 11px calc(100% - 11px),#9c7652 calc(100% - 11px) calc(100% - 5px),#b38a62 calc(100% - 5px))}
+.board .ribbon small{display:block;font-size:.6rem;letter-spacing:.4em;color:#f6e6ad}
 .spot .no{position:absolute;z-index:2;left:-8px;top:-10px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-weight:900;font-size:.72rem;line-height:1;color:#fff;
   background:var(--sage-dd);box-shadow:0 0 0 2px #fbf8f2,0 2px 3px rgba(60,50,35,.3)}
 .spot[aria-pressed="true"] .no{background:#a8695f}
@@ -1365,7 +1376,7 @@ function drawMap(A,rows,cols,padX,top,rowH){
   const step=sp?25:30, cnt=A.map(()=>0), items=[]; let fk=0;
   for(let r=0, y=m+30; y<H-m-2; y+=step, r++) for(let x=m+16+(r%2?step/2:0); x<W-m-10; x+=step){
     const jx=x+jit(x,y)*step*.3, jy=y+jit(y,x)*step*.25;
-    if(jy<MAP.signY+10 && Math.abs(jx-W/2)<(sp?120:160)) continue; /* タイトル看板のうしろと足もとはあける */
+    if(jy<MAP.signY+(sp?26:34) && Math.abs(jx-W/2)<(sp?120:160)) continue; /* タイトル看板のうしろと足もとはあける */
     if(near(jx,jy,sp?17:21) || nearSpot(jx,jy) || placed.some(p=>Math.hypot(p[0]-jx,p[1]-jy)<(sp?24:30))) continue;
     let j=0, d=1e9; A.forEach((a,q)=>{ const dd=Math.hypot(a[0]-jx,(a[1]-jy)*1.2); if(dd<d){ d=dd; j=q; } });
     placed.push([jx,jy]);
