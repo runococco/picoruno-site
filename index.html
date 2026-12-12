@@ -558,6 +558,22 @@ svg{display:block;overflow:visible}
   .board .map .msw,.board .map .mbl,.walker .chick svg,.spot.has-mini .ic,.gfoot-word span,:is(.pop-stage,.ic.mini) *{animation:none!important}
   .confetti{display:none}
 }
+
+/* ---------- 切り絵：ヒーローの壁の、お日さま・雲・しげみ ---------- */
+.wall-art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-copy{z-index:3}
+.box .fore{position:absolute;z-index:5;left:-18px;bottom:-26px;width:300px;height:120px}
+.box .fore-r{position:absolute;z-index:5;right:-16px;bottom:-22px;width:190px;height:70px}
+@media (max-width:900px){.box .fore{width:220px;height:92px}.box .fore-r{width:150px;height:56px}}
+@media (max-width:640px){.box .fore{left:-10px;bottom:-18px;width:150px;height:66px}.box .fore-r{right:-8px;bottom:-14px;width:96px;height:40px}}
+/* カード：白い紙の下に、色の紙が1枚ずれて重なる（角のめくれはやめる） */
+.card{--lay:var(--pink-l);
+  box-shadow:var(--edge),0 1px 2px rgba(70,55,40,.16),0 4px 8px -3px rgba(70,55,40,.22),9px 10px 0 var(--lay),9px 16px 22px -8px rgba(70,55,40,.32)}
+.card:nth-child(3n+2){--lay:#cdd8c4}
+.card:nth-child(3n){--lay:#f5e6b4}
+.card::after{display:none}
+.card:hover{box-shadow:var(--edge),0 1px 2px rgba(70,55,40,.16),0 6px 12px -4px rgba(70,55,40,.24),11px 13px 0 var(--lay),11px 20px 26px -8px rgba(70,55,40,.34)}
+@media (max-width:640px){.card{box-shadow:var(--edge),0 1px 2px rgba(70,55,40,.16),0 3px 6px -3px rgba(70,55,40,.22),5px 6px 0 var(--lay),5px 10px 16px -8px rgba(70,55,40,.3)}}
 </style>
 </head>
 <body>
@@ -571,6 +587,7 @@ svg{display:block;overflow:visible}
   <section class="hero" id="hero" aria-labelledby="title">
     <div class="box">
       <div class="wall">
+        <svg class="kirie wall-art" data-k="hero" aria-hidden="true"></svg>
         <div class="hero-copy">
           <p class="eyebrow">FREE BROWSER MINI GAMES</p>
           <h1 id="title" aria-label="picoruno.">picoruno.</h1>
@@ -587,6 +604,8 @@ svg{display:block;overflow:visible}
       </div>
       <div class="floor" aria-hidden="true"></div>
       <div class="lip" aria-hidden="true"></div>
+      <svg class="kirie fore" data-k="fore" aria-hidden="true"></svg>
+      <svg class="kirie fore-r" data-k="foreR" aria-hidden="true"></svg>
 
       <svg class="prop blocks" id="blocks" viewBox="0 0 150 120" aria-hidden="true"></svg>
       <svg class="prop laptop" viewBox="0 0 170 120" aria-hidden="true">
@@ -645,6 +664,7 @@ svg{display:block;overflow:visible}
 
   <section class="town" id="town" aria-labelledby="townH">
     <div class="sec-head">
+      <svg class="kirie sec-l" data-k="sec-l" aria-hidden="true"></svg><svg class="kirie sec-r" data-k="sec-r" aria-hidden="true"></svg>
       <p class="sec-word" aria-hidden="true">Wander</p>
       <h2 id="townH">どこで あそぶ？</h2>
       <p class="sec-tag">地図の場所をおすと、その遊びがひらきます。</p>
@@ -681,6 +701,7 @@ svg{display:block;overflow:visible}
 
   <section class="games" id="games" aria-labelledby="gamesH">
     <div class="sec-head">
+      <svg class="kirie sec-l" data-k="sec-l" aria-hidden="true"></svg><svg class="kirie sec-r" data-k="sec-r" aria-hidden="true"></svg>
       <p class="sec-word" aria-hidden="true">Play</p>
       <h2 id="gamesH">ゲームいちらん</h2>
       <p class="sec-tag">すきなものから、すこしずつ。</p>
@@ -1715,6 +1736,7 @@ function burst(btn){
 
 })();
 </script>
+<script src="kirie.js" defer></script>
 <script src="foot.js" defer></script>
 </body>
 </html>
