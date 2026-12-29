@@ -510,7 +510,7 @@ function makeOrder(s){
 }
 function freshState(mode){
   return {mode,lines:0,stage:1,score:0,time:TIME_MAX,quota:makeOrder(1),caught:Array(NT).fill(0),
-    combo:0,comboT:0,maxCombo:0,fever:0,feverT:0,fevers:0,bombs:0,eggs:0,busy:false,over:false,paused:false,idle:0,hint:null,
+    combo:0,comboT:0,maxCombo:0,fever:0,feverT:0,fevers:0,bombs:0,eggs:0,busy:false,lock:0,hold:new Set(),mv:new Set(),queue:[],over:false,paused:false,idle:0,hint:null,
     sel:null,clock:0,grid:null,fx:[],texts:[],timers:[],tick:0,banner:0,stageClearPending:false,thanks:[],oks:0,chill:0,kinds:[]};
 }
 
@@ -521,7 +521,7 @@ function randType(){
   let x=rnd()*sum; for(let i=0;i<NT;i++){x-=w[i];if(x<0)return i} return NT-1;
 }
 function at(r,c){return r>=0&&r<N&&c>=0&&c<N?G.grid[r][c]:null}
-function typeAt(r,c){const t=at(r,c);return t?t.t:-1}
+function typeAt(r,c){const t=at(r,c);return t&&!G.hold.has(t.id)?t.t:-1} // 消えかけのおやつは数えない
 function fillBoard(){
   G.grid=[];
   for(let r=0;r<N;r++){G.grid.push([]);for(let c=0;c<N;c++){
@@ -578,14 +578,42 @@ const colCells=c=>[...Array(N).keys()].map(r=>[r,c]);
 const SP_RANK={0:0,3:1,4:1,1:2,2:3};
 
 /* ===== 1手 ===== */
+// 止まっているおやつか（落下中・入れかえ中・消えかけ・こおりは動かせない）
+function still(t){return !!t&&!t.ice&&!t.tw&&t.pop<0&&t.y===t.r&&t.x===t.c&&!G.hold.has(t.id)}
+function waitTiles(A,B){const g=G;return new Promise(res=>{const chk=()=>{if(G!==g||(!A.tw&&!B.tw))res();else g.timers.push({t:g.clock+.016,res:chk})};chk()})}
+const inGrid=t=>G.grid[t.r]&&G.grid[t.r][t.c]===t&&t.pop<0;
+// 消えている最中・落ちている最中でも、止まっているおやつどうしならすぐ入れかえられる
 async function trySwap(a,b){
-  if(G.busy||G.over||G.paused) return;
+  if(G.lock||G.over||G.paused||G.time<=0||G.stageClearPending) return;
   const A=at(...a),B=at(...b); if(!A||!B) return;
   if(A.ice||B.ice){sfx.bad(); G.sel=null; return}
+  if(!still(A)||!still(B)) return;
   const g=G;
-  G.busy=true; G.sel=null; G.hint=null; G.idle=0; sfx.swap();
-  rawSwap(a,b); tween(A,.17,'back'); tween(B,.17,'back'); await waitSettle();
-  if(G!==g) return;
+  G.sel=null; G.hint=null; G.idle=0; sfx.swap();
+  rawSwap(a,b); tween(A,.17,'back'); tween(B,.17,'back');
+  const special=A.sp===2||B.sp===2||(A.sp&&B.sp);
+  if(special){G.queue.push({A,B}); if(!G.busy) run(); return}
+  if(lineAt(...a)||lineAt(...b)){G.mv.add(a[0]*N+a[1]); G.mv.add(b[0]*N+b[1]); if(!G.busy) run(); return}
+  // そろわない：もとにもどす
+  await waitTiles(A,B); if(G!==g) return;
+  sfx.bad(); await wait(.05); if(G!==g) return;
+  if(!inGrid(A)||!inGrid(B)||G.hold.has(A.id)||G.hold.has(B.id)||lineAt(A.r,A.c)||lineAt(B.r,B.c)) return;
+  rawSwap([A.r,A.c],[B.r,B.c]); tween(A,.2,'back'); tween(B,.2,'back');
+}
+// 盤面が落ちつくまで消しつづける（その間も入力は受けつける）
+async function run(){
+  const g=G; G.busy=true;
+  await waitSettle(); if(G!==g) return;
+  await resolve(); if(G!==g) return;
+  G.busy=false; G.idle=0;
+  if(G.stageClearPending) await stageClear();
+  if(G===g&&G.time<=0) endGame();
+}
+// 特殊コマどうし・ほしクッキーの入れかえ。消すマスと、とびちる中心を返す
+async function fireSpecial(A,B){
+  const g=G;
+  if(!inGrid(A)||!inGrid(B)) return null;
+  const a=[B.r,B.c], b=[A.r,A.c];
   if(A.sp===2||B.sp===2){
     // ほしクッキー：相手と同じおやつを全部。ほしクッキー同士なら盤面ぜんぶ。
     // 相手がボム・ラインなら、同じおやつが全部その特殊コマに変わって一気に発動
@@ -594,34 +622,32 @@ async function trySwap(a,b){
       if(t===A||t===B||(other.sp===2?true:(t.t===other.t&&t.sp!==2))) cells.push([r,c])}
     if(other.sp&&other.sp!==2){
       for(const [r,c] of cells){const t=G.grid[r][c]; if(t!==A&&t!==B&&t.t===other.t){t.sp=other.sp===1?1:(rnd()<.5?3:4);t.grow=1}}
-      showBanner('がったい！','',.8); sfx.make(); await wait(.35); if(G!==g) return;
+      showBanner('がったい！','',.8); sfx.make(); await wait(.35); if(G!==g) return null;
     }
     sfx.egg(); shake();
-    await resolve([a,b],cells);
-  }else if(A.sp&&B.sp){
-    // 特殊コマどうしの合体技
-    const [r,c]=b, s1=A.sp, s2=B.sp; let cells;
-    if(s1===1&&s2===1) cells=area(r,c,2);
-    else if(s1===1||s2===1){cells=[];for(let i=-1;i<=1;i++){cells.push(...rowCells(Math.min(N-1,Math.max(0,r+i))),...colCells(Math.min(N-1,Math.max(0,c+i))))}}
-    else cells=[...rowCells(r),...colCells(c)];
-    A.sp=0; B.sp=0;
-    showBanner('がったい！','',.8); sfx.boom(); shake();
-    if(s1!==1||s2!==1) beam(true,r,c), beam(false,c,r);
-    await resolve([a,b],cells,b);
-  }else if(!(lineAt(...a)||lineAt(...b))){
-    sfx.bad(); await wait(.05); if(G!==g) return; rawSwap(a,b); tween(A,.2,'back'); tween(B,.2,'back'); await waitSettle();
-    if(G!==g) return;
-    G.busy=false; return;
-  }else await resolve([a,b],null);
-  if(G!==g) return;
-  G.busy=false; G.idle=0;
-  if(G.stageClearPending) await stageClear();
-  if(G===g&&G.time<=0) endGame();
+    return {cells,origin:null};
+  }
+  if(!(A.sp&&B.sp)) return null;
+  // 特殊コマどうしの合体技
+  const [r,c]=b, s1=A.sp, s2=B.sp; let cells;
+  if(s1===1&&s2===1) cells=area(r,c,2);
+  else if(s1===1||s2===1){cells=[];for(let i=-1;i<=1;i++){cells.push(...rowCells(Math.min(N-1,Math.max(0,r+i))),...colCells(Math.min(N-1,Math.max(0,c+i))))}}
+  else cells=[...rowCells(r),...colCells(c)];
+  A.sp=0; B.sp=0;
+  showBanner('がったい！','',.8); sfx.boom(); shake();
+  if(s1!==1||s2!==1) beam(true,r,c), beam(false,c,r);
+  return {cells,origin:b};
 }
-async function resolve(moved,preset,origin){
-  const g=G, movedKeys=new Set(moved.map(([r,c])=>r*N+c));
-  let first=true;
+async function resolve(){
+  const g=G;
+  let preset=null, origin=null;
   while(G===g){
+    if(!preset&&G.queue.length){
+      const q=G.queue.shift(), f=await fireSpecial(q.A,q.B);
+      if(G!==g) return;
+      if(f){preset=f.cells; origin=f.origin}
+      continue;
+    }
     const groups=preset?[]:findMatches();
     if(!preset&&!groups.length){
       // れんさが止まったら、注文をそろえきったおやつの「おかえし」
@@ -650,13 +676,14 @@ async function resolve(moved,preset,origin){
       addScore(100+(len-3)*120,cc,cr);
       if(len>=4){
         // 4つでライン（そろえた向きの1列）、5つでほしクッキー。動かしたマスがあればそこに、なければ真ん中に
-        const pick=(first&&gr.cells.find(([r,c])=>movedKeys.has(r*N+c)))||gr.cells.find(([r,c])=>cnt.get(r*N+c)>1)||gr.cells[len>>1];
+        const pick=gr.cells.find(([r,c])=>G.mv.has(r*N+c))||gr.cells.find(([r,c])=>cnt.get(r*N+c)>1)||gr.cells[len>>1];
         const k=pick[0]*N+pick[1], sp=len>=5?2:(gr.cells[0][0]===gr.cells[1][0]?3:4);
         if(SP_RANK[sp]>SP_RANK[make.get(k)||0]) make.set(k,sp);
       }
       if(G.feverT<=0){G.fever=Math.min(100,G.fever+3+Math.min(G.combo,20)*.2+(len-3)*4); if(G.fever>=100) startFever()}
       for(const [r,c] of gr.cells) gone.set(r*N+c,[r,c]);
     }
+    if(groups.length) G.mv.clear();
     // L字・T字はボム
     for(const [k,n] of cnt) if(n>1&&SP_RANK[1]>SP_RANK[make.get(k)||0]) make.set(k,1);
     // ボム（3×3）・ライン（1列）の発動。巻きこんだ特殊コマも連鎖
@@ -699,8 +726,11 @@ async function resolve(moved,preset,origin){
     }
     if(G.quota.every(q=>q<=0)) G.stageClearPending=true;
     renderHud();
+    // 消えかけのおやつは、入れかえや判定に使わない
+    for(const [r,c] of gone.values()){const t=G.grid[r][c]; if(t&&!keep.has(r*N+c)&&!make.has(r*N+c)) G.hold.add(t.id)}
     await wait(.2);
     if(G!==g) return;
+    G.hold.clear();
     for(const [k,[r,c]] of gone){
       if(make.has(k)){const t=G.grid[r][c], sp=make.get(k); t.sp=sp; t.ice=0; if(sp===2){t.t=-1; G.eggs++} else if(sp===1) G.bombs++; else G.lines++; t.grow=1; continue}
       if(keep.has(k)) continue;
@@ -709,7 +739,6 @@ async function resolve(moved,preset,origin){
     if(make.size) sfx.make();
     gravity();
     await waitSettle();
-    first=false;
   }
   if(G===g&&!findMove()) await shuffle();
 }
@@ -755,7 +784,7 @@ function gravity(){
 }
 async function shuffle(){
   const g=G;
-  showBanner('シャッフル！','',.9);
+  G.lock++; showBanner('シャッフル！','',.9);
   await wait(.5);
   if(G!==g) return;
   const tiles=G.grid.flat();
@@ -768,6 +797,7 @@ async function shuffle(){
   if(tries>=200){const old=G.grid; fillBoard(); G.grid.flat().forEach(t=>{t.y=old[t.r][t.c].y;t.x=old[t.r][t.c].x})}
   G.grid.flat().forEach(t=>tween(t,.35));
   await waitSettle();
+  if(G===g) G.lock--;
 }
 // こおり：ステージ3から。動かせないけれど、そろえたりボムに巻きこんだりすると割れる
 function freeze(stage){
@@ -786,7 +816,7 @@ function startFever(){
 }
 async function stageClear(){
   const g=G;
-  G.stageClearPending=false; G.busy=true;
+  G.stageClearPending=false; G.busy=true; G.lock++;
   const bonus=1000*G.stage;
   G.score+=bonus; sfx.clear();
   const add=Math.min(CLEAR_BONUS,TIME_MAX-G.time);
@@ -802,7 +832,8 @@ async function stageClear(){
   await wait(G.banner>0?G.banner:1);
   if(G!==g) return;
   if(!findMove()) await shuffle();
-  G.busy=false; G.idle=0;
+  if(G!==g) return;
+  G.busy=false; G.lock--; G.idle=0;
 }
 
 /* ===== 演出 ===== */
@@ -1080,15 +1111,15 @@ cv.addEventListener('pointerdown',e=>{
   ac(); if(!G||G.over||G.paused) return;
   const p=cellAt(e); if(!p) return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  drag={p,x:e.clientX,y:e.clientY,moved:false,tile:G.busy?null:at(...p)};
-  if(drag.tile&&drag.tile.ice) drag.tile=null;
+  drag={p,x:e.clientX,y:e.clientY,moved:false,tile:G.lock?null:at(...p)};
+  if(drag.tile&&!still(drag.tile)) drag.tile=null;
 });
 cv.addEventListener('pointermove',e=>{
   if(!drag||drag.moved) return;
   const dx=e.clientX-drag.x, dy=e.clientY-drag.y, cw=cv.getBoundingClientRect().width/N, th=cw*.35;
   if(Math.max(Math.abs(dx),Math.abs(dy))<th){
     // しきい値までは、おやつが指についてくる
-    const t=drag.tile; if(t&&!G.busy){const h=Math.abs(dx)>Math.abs(dy), v=(h?dx:dy)/cw*.7; t.dx=h?v:0; t.dy=h?0:v}
+    const t=drag.tile; if(t&&still(t)){const h=Math.abs(dx)>Math.abs(dy), v=(h?dx:dy)/cw*.7; t.dx=h?v:0; t.dy=h?0:v}
     return;
   }
   drag.moved=true;
@@ -1098,7 +1129,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',()=>{
   if(!drag) return; const d=drag; drag=null;
-  if(d.moved||!G||G.busy) return;
+  if(d.moved||!G||G.lock) return;
   // タップで選んで、となりをタップでも入れかえ
   const s=G.sel, p=d.p;
   if(s&&Math.abs(s[0]-p[0])+Math.abs(s[1]-p[1])===1){trySwap(s,p);return}
@@ -1113,8 +1144,8 @@ function startGame(mode='normal'){
   if(mode==='daily'){const sd=dateSeed(jstDate()); rnd=seeded(sd); rndOrder=seeded(sd^0x9e3779b9)} else {rnd=Math.random; rndOrder=Math.random}
   G=freshState(mode); show('play'); resize(); buildQuota(); fillBoard(); hudCache=''; renderHud();
   $('board').classList.remove('fev'); $('feverBar').classList.remove('on');
-  const g=G; G.busy=true; showBanner(mode==='daily'?'今日のチャレンジ':'スタート！',mode==='daily'?'みんな同じ盤面・同じ注文':'注文のおやつを集めよう',1.2); G.banner=1.2;
-  wait(1.2).then(()=>{if(G===g)G.busy=false});
+  const g=G; G.lock++; showBanner(mode==='daily'?'今日のチャレンジ':'スタート！',mode==='daily'?'みんな同じ盤面・同じ注文':'注文のおやつを集めよう',1.2); G.banner=1.2;
+  wait(1.2).then(()=>{if(G===g)G.lock--});
   BGM.mode='normal'; BGM.step=0; bgmPlay('normal');
   pingPlay(); guardHistory();
 }
@@ -1125,7 +1156,7 @@ function pause(on){
 }
 function endGame(){
   if(!G||G.over) return;
-  G.over=true; G.busy=true; bgmStop(); sfx.end();
+  G.over=true; G.busy=true; G.lock++; bgmStop(); sfx.end();
   showBanner('タイムアップ！','',1.6);
   const g=G; setTimeout(()=>{if(G===g)showResult()},1600);
 }
