@@ -3,7 +3,7 @@
    ========================================================= */
 :root{
   /* 配色：やさしい・ナチュラル（006 朝露セージ／001 桜ミルク／003 バタークリーム）を土台に */
-  --bg:#f6f4ee;          /* 撮影台のような、白っぽい背景 */
+  --bg:#f3ede2;          /* マットなクリーム色の紙（切り絵の台紙） */
   --sage:#8fa287;        /* 箱の緑 */
   --sage-d:#74876d;
   --sage-dd:#5d6f58;
@@ -28,7 +28,8 @@
   --shadow-m:0 1px 1px rgba(70,55,40,.10),0 8px 16px -6px rgba(70,55,40,.30),0 18px 30px -18px rgba(70,55,40,.30);
   --shadow-l:0 2px 2px rgba(70,55,40,.10),0 16px 26px -10px rgba(70,55,40,.32),0 34px 50px -26px rgba(70,55,40,.35);
   --edge:inset 0 1px 0 rgba(255,255,255,.45);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 紙のざらざら：手すきの画用紙のような凹凸（img/paper.webp）＋こまかい粒。どの紙の面にも重ねる */
+  --grain:url(img/paper.webp) 0 0/256px 256px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --fiber:linear-gradient(transparent,transparent);
   --ease-pop:cubic-bezier(.3,1.5,.5,1);
   --ease-out:cubic-bezier(.2,.8,.2,1);
@@ -207,3 +208,18 @@ a{color:inherit}
 .sec-head h2{font-weight:900;font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.5;letter-spacing:.08em;margin-top:16px;color:var(--ink)}
 .sec-head .sec-tag{margin-top:6px;font-size:.92rem;font-weight:500;color:var(--sub);letter-spacing:.06em}
 .sec-head::after{content:"";display:block;width:36px;height:2px;margin:18px auto 0;border-radius:2px;background:var(--pink)}
+
+/* =========================================================
+   切り絵：色の紙を重ねて、あいだに やわらかい影（kirie.js が描く）
+   ========================================================= */
+svg.kirie{display:block;overflow:visible;pointer-events:none}
+.sub-edge{position:absolute;left:0;bottom:-1px;width:100%;height:78px}
+@media (max-width:640px){.sub-edge{height:54px}}
+/* 見出しの左右に、小さな切り絵の木と雲 */
+.sec-head{position:relative}
+.sec-head .sec-l,.sec-head .sec-r{position:absolute;top:-6px;width:150px;height:118px}
+.sec-head .sec-l{right:calc(50% + 250px)}
+.sec-head .sec-r{left:calc(50% + 250px)}
+@media (max-width:760px){.sec-head .sec-l,.sec-head .sec-r{display:none}}
+/* 見出しの下の飾り：ピンクの線 → 重なった3つの まる（切り絵のしげみ） */
+.sec-head::after{width:58px;height:20px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 20'%3E%3Cpath d='M4 20a11 11 0 0 1 16-10a12 12 0 0 1 19 0a11 11 0 0 1 16 10z' fill='%23adbda6'/%3E%3Cpath d='M10 20a9 9 0 0 1 12-7a10 10 0 0 1 15 0a9 9 0 0 1 12 7z' fill='%23e5b4ab'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(1px 1.5px 1.5px rgba(90,70,48,.25))}
