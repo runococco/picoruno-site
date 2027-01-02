@@ -1073,7 +1073,7 @@ function step(dt){
   if(G.banner>0) G.banner-=dt;
   // コンボは消しつづけている間はつながる
   if(!G.busy&&G.comboT>0){G.comboT-=dt;if(G.comboT<=0){G.comboT=0;G.combo=0}}
-  if(!G.busy){G.idle+=dt;if(G.idle>3&&!G.hint)G.hint=findMove()}
+  if(!G.busy){G.idle+=dt;if(G.idle>2&&!G.hint)G.hint=findMove()}
   if(G.time<=0&&!G.busy) endGame();
   renderHud();
 }
